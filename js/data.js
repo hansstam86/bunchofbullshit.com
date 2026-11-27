@@ -334,6 +334,11 @@ sub("raccoonmods","🦝","#6d6875","Official announcements from the three raccoo
  [`All hail the raccoons.`,`Removed for being useful.`,`I volunteer as chip.`],{chars:["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"],modOnly:true});
 
 /* secret subs */
+sub("buildthisbullshit","🛠️","#ff4500","Post an absurd idea. Then explain how you would actually build it. Real hardware people welcome.",
+ ["Absurd idea first, real build plan second.","Name the part, the process and the first prototype.","'Just use AI' is not a build plan."],["Idea","Build plan","Prototype","Shipped"],
+ [`Banana-ripeness sensor: ESP32 + a $2 gas sensor, here is the BOM`,`I want a fridge that insults me. Parts list inside`,`Absurd idea: a doorbell that only rings for people with good ideas`,`Proposal: a keyboard where every key is a tiny stamp`,`How I would actually build a {noun} that judges your {noun}`],
+ [`Step 1: breadboard it. Step 2: lie about step 1. Step 3: order 5 PCBs.`,`The idea is stupid. The BOM is $11. I'm doing it.`],
+ [`What is your MOQ on stupid?`,`Show me the schematic and I will show you the pull request.`,`Prototype first. Opinions later.`]);
 sub("potassium","🍌","#ffd635","For those who know. Reply all. Potassium!",
  ["Say the word.","Reply all.","Do not eat Kevin. He is a witness."],["Potassium","Chairman","03:14"],
  [`OFFICIAL: potassium levels at an all-time {adj}`,`Reminder: reply all. Reply ALL.`,`Kevin (banana bread) haunts me as a cinnamon smell at 03:14`,`Steve the Plant Manager has resigned. Again.`,`Brown spots are a feature. Brown spots are a feature.`,`Board Meeting minutes: motion to ban the word 'split' passed 3–0`,`Monolith banana in low Earth orbit sends a text. It says 'ding'.`,`Banana Day approaches. Date: classified. Quantity: yes.`],

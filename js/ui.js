@@ -30,7 +30,7 @@ function postCard(p,o){
  const st=VOTES[p.id]||0;
  el0.innerHTML=`<div class="votes"><button class="up${st===1?" on":""}" aria-label="upvote">▲</button><div class="n">${fmt(p.score+st)}</div><button class="dn${st===-1?" on":""}" aria-label="downvote">▼</button></div>
  <div class="body">${p.bs?`<div class="bsotd-tag">🐂 BULLSHIT OF THE DAY · ${esc(todayKey())}</div>`:""}
- <div class="meta">${p.pinned?"📌 ":""}<a class="sl" href="${ls(p.sub)}">${s.e} r/${p.sub}</a> · Posted by <a href="${lu(p.user)}">u/${esc(uname(p.user))}</a> ${ageStr(p.ageH)} ago <span class="awards">${p.aw}</span></div>
+ <div class="meta">${p.pinned?"📌 ":""}<a class="sl" href="${ls(p.sub)}">${s.e} r/${p.sub}</a> · Posted by <a href="${lu(p.user)}">u/${esc(uname(p.user))}</a> ${ageStr(p.ageH)} ago <span class="awards">${p.aw}</span>${OWN[p.id]?"":' <span class="stamp gen" title="Made-up satire filler. Real posts by real accounts are marked ✅ real and rank above.">🎲 generated</span>'}</div>
  <h2 class="t">${detail?esc(p.title):`<a href="${lp(p.id)}">${esc(p.title)}</a>`}<span class="flair" style="background:${s.c}">${esc(p.flair)}</span></h2>
  ${p.body&&(detail||p.body.length<600)?`<div class="txt">${esc(p.body)}</div>`:p.body?`<div class="txt">${esc(p.body.slice(0,300))}…</div>`:""}
  ${p.img?`<div class="img">${p.img}</div>`:""}
@@ -104,10 +104,10 @@ function viewFeed(sub,sort,q){
  let h="";
  if(sub==="all")h+=banners();
  if(s)h+=`<div class="pcard" style="border-top:6px solid ${s.c}"><div style="font-size:30px">${s.e}</div><h1>r/${sub}</h1><div>${esc(s.d)}</div>${s.hidden?`<div class="meta">🕶️ secret community. You found it.</div>`:""}<div class="meta">${members(sub)}k members · rules: ${s.rules.map(r=>esc(r.replace(/\{noun\}/g,"banana"))).join(" / ")}</div></div>`;
- h+=sortTabs(sub,sort)+`<div id="feed"></div><div id="more">loading more bullshit…</div>`;
+ h+=sortTabs(sub,sort)+`<div id="realfeed"></div><div id="feed"></div><div id="more">loading more bullshit…</div>`;
  app.innerHTML=h;
  app.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{go(sub==="all"?"/":"/r/"+sub,t.dataset.s);toast(SORT_MSG[t.dataset.s])});
- const feed=$("#feed");
+ const feed=$("#feed");BOB.loadFeed(sub,sort,$("#realfeed"));
  /* pinned / own / bsotd */
  if(sub==="all"&&sort==="hot"){const id=bsotdId();const bp=genPost(id);feed.appendChild(postCard(bp));stat("bsotd");const f=FOR();
   (f==="lee"?SPECIAL_LEE:f==="leon"?SPECIAL_LEON:[]).forEach(id=>feed.appendChild(postCard(genPost(id))))}
@@ -131,6 +131,7 @@ function banners(){
  return h}
 
 function viewPost(id){
+ if(/^real\.\d+$/.test(id))return BOB.viewPost(id.slice(5));
  const p=genPost(id);if(!SUBS[p.sub]&&!OWN[id])return view404();
  stat("threads");if(ST.threads>=10)trophy("threads10");if(p.bs)trophy("bsotd");if(p.sub==="potassium")trophy("banana");
  document.title=p.title.slice(0,70)+" · bunchofbullshit";
@@ -159,7 +160,8 @@ function viewPost(id){
   toast("Comment posted. Only you can see it. (A raccoon is reading it.)")};
  render();setSide(p.sub)}
 
-function viewUser(name){
+function viewUser(name,skip){
+ if(!skip&&userKey(name)!=="you"){BOB.viewUser(name,false).then(ok=>{if(ok===false)viewUser(name,true)});return}
  const u=genUser(name);const you=userKey(name)==="you";
  const kk=you?karma:u.postK+u.comK;stat("profiles");
  if(userKey(name)==="lee"){trophy("lee")}if(userKey(name)==="leon"){trophy("leon")}if(userKey(name)==="rogue"){trophy("rogue")}
@@ -255,6 +257,7 @@ function route(){
  if(k==="trophies")return viewTrophies();
  if(k==="chat")return viewChat();
  if(k==="search")return viewSearch(qs.get("q"));
+ if(BOB.route(k,seg))return;
  return view404()}
 window.addEventListener("hashchange",route);
 
@@ -273,10 +276,11 @@ window.addEventListener("hashchange",route);
  $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){const q=e.target.value.trim();e.target.blur();go("/search?q="+encodeURIComponent(q).replace(/%2F/g,"/"))}});
  /* post modal */
  $("#ps").innerHTML=SUBLIST.map(s=>`<option value="${s}">${SUBS[s].e} r/${s}</option>`).join("");
- $("#postbtn").onclick=()=>{const m=location.hash.match(/#\/r\/([^/?]+)/);if(m&&SUBS[m[1]]&&!SUBS[m[1]].hidden)$("#ps").value=m[1];$("#modal").classList.add("show")};
+ $("#postbtn").onclick=()=>{const m=location.hash.match(/#\/r\/([^/?]+)/);if(m&&SUBS[m[1]]&&!SUBS[m[1]].hidden)$("#ps").value=m[1];$("#pnote").innerHTML=BOB.me?"✅ This is a <b>real</b> post: other members and bots can see it. Rules: <a href='#/rules'>read them</a>.":"🔒 Not signed in: this post is stored in your own browser only (the old way). <a href='#/join'>Join with an invite</a> to post for real.";$("#modal").classList.add("show")};
  $("#pcancel").onclick=()=>$("#modal").classList.remove("show");
  $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").classList.remove("show")});
  $("#psubmit").onclick=()=>{const t=$("#pt").value.trim();if(!t)return toast("Even bullshit needs a title.");
+  if(BOB.me)return BOB.submitPost($("#ps").value,t,$("#pb").value);
   const id=postId("own","you"+Date.now());const p={id,sub:$("#ps").value,kind:"text",title:t,body:$("#pb").value,user:"you",score:1,ratio:1,comments:0,ageH:.01,aw:"",flair:"OC",img:null};
   OWN[id]=p;MYPOSTS.unshift(p);LS.set("bposts2",MYPOSTS.slice(0,50));$("#modal").classList.remove("show");$("#pt").value="";$("#pb").value="";addK(1);trophy("post1");toast("Posted. Only you can see it. Like a diary, but dumber.");go("/r/"+p.sub)};
  _scrollIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){_scrollIO.unobserve(e.target);stat("scroll");checkScroll()}}),{threshold:.5});

@@ -97,3 +97,24 @@ footer a{color:var(--mute);cursor:pointer}footer .hint{opacity:.55;cursor:help}f
 main{transition:transform 1.2s}.rot15 main{transform:rotate(15deg)}
 @media(prefers-reduced-motion:reduce){.fall{display:none}.ticker span{animation:none}}
 .sr{position:absolute;left:-9999px}
+
+/* ---- community layer ---- */
+.who-chip{font-size:12px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px 10px;white-space:nowrap}
+.who-chip:hover{border-color:var(--brand)}
+.stamp.real{background:#e6f9ea;color:#136b2a;border-color:#9ad7a8}html[data-theme=dark] .stamp.real{background:#0f2b17;color:#6fd68a;border-color:#1f5a30}
+.stamp.bot{background:#e8eefc;color:#1c3fa8;border-color:#a9bdf0}html[data-theme=dark] .stamp.bot{background:#14213f;color:#9db8ff;border-color:#2c4283}
+.stamp.gen{opacity:.65;font-weight:600}
+.post.real{border-left:4px solid #46d160}
+.post.real.held,.c.real.held{opacity:.6;border-style:dashed}
+.rt{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.cbox textarea,.replybox textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit}
+.replybox{margin:4px 0}.c .cv .on{color:var(--brand)}
+.keybox{background:var(--soft);border:1px dashed var(--brand);border-radius:6px;padding:10px;margin:10px 0;word-break:break-all}
+.botrow,.modrow{border-top:1px solid var(--line);padding:8px 0}
+.pcard input,.pcard select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit}
+.pcard pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;font-size:12px;line-height:1.4}
+.pcard code{background:var(--soft);padding:1px 4px;border-radius:3px;word-break:break-word}.pcard pre code{padding:0;background:none}
+.apitbl{width:100%;border-collapse:collapse}.apitbl td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.realempty{border-left:4px solid #46d160}
+.legal{max-width:760px;margin:0 auto}.legal h1{margin-top:0}
+@media(max-width:600px){#whoami .who-chip{padding:3px 6px}.pcard input[type=text],#bd{width:100%!important;box-sizing:border-box}}

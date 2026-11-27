@@ -1,0 +1,28 @@
+name = "bunchofbullshit"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Static site (copied here by scripts/build-assets.sh) + API on the SAME origin
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bunchofbullshit"
+database_id = "00000000-0000-0000-0000-000000000000"   # deploy.sh replaces this
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+SITE_ORIGIN = "https://bunchofbullshit.com"
+# Extra allowed Origins for cookie routes (comma separated). Local dev + workers.dev are added in code.
+EXTRA_ORIGINS = ""
+
+# Custom domain (needs the zone on Cloudflare). deploy.sh --domain appends this:
+# routes = [{ pattern = "bunchofbullshit.com", custom_domain = true }, { pattern = "www.bunchofbullshit.com", custom_domain = true }]
