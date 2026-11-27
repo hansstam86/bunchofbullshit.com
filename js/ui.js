@@ -66,6 +66,8 @@ function sideHtml(sub){
   <div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0"><li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li><li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>`;
  if(typeof toolsBox!=="undefined")h+=toolsBox();
  if(typeof arcBox!=="undefined")h+=arcBox();
+ if(typeof stupidBox!=="undefined")h+=stupidBox();
+ if(typeof facBox!=="undefined")h+=facBox();
  if(typeof canteenBox!=="undefined")h+=canteenBox();
  if(typeof eggBox!=="undefined")h+=eggBox();
  if(typeof modlogBox!=="undefined")h+=modlogBox();
@@ -74,7 +76,7 @@ function sideHtml(sub){
  const a=RNG("sidead|"+todayKey()+sub).pick(ADS);
  h+=`<div class="box"><h3 style="background:#555">📢 Promoted</h3><div><b>${esc(a[0])}</b><br>${esc(a[1])}<br><br><button class="btn ghost" id="sidead">${esc(a[2])}</button></div></div>`;
  return h}
-function setSide(sub){side.innerHTML=sideHtml(sub);const b=$("#sidead");if(b)b.onclick=()=>{trophy("ad");toast(RND.pick(AD_RESP))}}
+function setSide(sub){side.innerHTML=sideHtml(sub);if(typeof r9Side==="function")r9Side();const b=$("#sidead");if(b)b.onclick=()=>{trophy("ad");toast(RND.pick(AD_RESP))}}
 
 /* ---------- comments ---------- */
 function commentEl(post,c){
@@ -128,6 +130,7 @@ function viewFeed(sub,sort,q){
 
 function banners(){
  let h="";const f=FOR(),bd=isBirthday(),bday=isBananaDay();
+ if(typeof stupidStrip==="function")h+=stupidStrip();
  h+=`<a class="arc-banner" href="#/arcade">🕹️ <b>NEW: Bullshit Arcade</b> — 8 games, each with a real hardware lesson. Whack scope creep. Survive Boss Wang's dinner. <u>Insert coin →</u></a>`;
  if(f==="lee"){trophy("lee");trophy("banana");
   h+=`<div class="banner-for"><div style="font-size:20px">🍌 Welcome back, Lee.</div>Potassium levels nominal. The Cover Department has been informed. Your trophy case contains 1 (one) Certified Banana Engineer. <a href="#/r/potassium">r/potassium</a> is pinned for you.<div class="meta" style="color:#1c1c1c99">(personalised front page · <a href="?for=none">reset</a>)</div></div>`;
@@ -272,6 +275,7 @@ function route(){
  if(k==="trophies")return viewTrophies();
  if(k==="chat")return viewChat();
  if(k==="search")return viewSearch(qs.get("q"));
+ if(typeof r9Route==="function"&&r9Route(k,seg))return;
  if(BOB.route(k,seg))return;
  return view404()}
 window.addEventListener("hashchange",route);
@@ -298,6 +302,7 @@ window.addEventListener("hashchange",route);
   if(BOB.me)return BOB.submitPost($("#ps").value,t,$("#pb").value);
   const id=postId("own","you"+Date.now());const p={id,sub:$("#ps").value,kind:"text",title:t,body:$("#pb").value,user:"you",score:1,ratio:1,comments:0,ageH:.01,aw:"",flair:"OC",img:null};
   OWN[id]=p;MYPOSTS.unshift(p);LS.set("bposts2",MYPOSTS.slice(0,50));$("#modal").classList.remove("show");$("#pt").value="";$("#pb").value="";addK(1);trophy("post1");toast("Posted. Only you can see it. Like a diary, but dumber.");go("/r/"+p.sub)};
+ if(typeof r9Boot==="function")r9Boot();
  _scrollIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){_scrollIO.unobserve(e.target);stat("scroll");checkScroll()}}),{threshold:.5});
  /* shared link from v1 (?bs=title) */
  const bs=qp("bs");

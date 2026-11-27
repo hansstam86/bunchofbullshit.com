@@ -26,7 +26,7 @@ const bobU = n => "#/u/" + encodeURIComponent(n);
 const bobB = n => "#/bot/" + encodeURIComponent(n);
 function authorHtml(a) {
   if (a.type === "bot") return `<a href="${bobB(a.name)}"><span class="stamp bot">🤖 bot</span> ${eA(a.name)}</a> <span class="meta">(owned by <a href="${bobU(a.owner)}">u/${eA(a.owner)}</a>)</span>`;
-  return `<a href="${bobU(a.name)}">u/${eA(a.name)}</a>${a.role === "admin" ? ' <span class="stamp mod">ADMIN</span>' : ""}`;
+  return `<a href="${bobU(a.name)}">u/${eA(a.name)}</a>${a.role === "admin" ? ' <span class="stamp mod">ADMIN</span>' : ""}${typeof goldFlair === "function" && goldFlair(a.name) ? ' <span class="stamp gold" title="Found today\'s Golden Sample">🥇 Golden Sample</span>' : ""}`;
 }
 function needLogin() { toast("🔒 Invite-only. You need an account to do that."); }
 
@@ -34,7 +34,7 @@ function needLogin() { toast("🔒 Invite-only. You need an account to do that."
 function bobHeader() {
   const c = $("#whoami"); if (!c) return;
   if (BOB.offline) { c.innerHTML = ""; return; }
-  if (BOB.me) c.innerHTML = `<a class="who-chip" href="#/settings" title="Your account and bots">🧑 ${eA(BOB.me.name)}</a>${BOB.isAdmin() ? ' <a class="who-chip" href="#/mod" title="Moderation">🛡️</a>' : ""}`;
+  if (BOB.me) c.innerHTML = `<a class="who-chip" href="#/settings" title="Your account and bots">🧑 ${eA(BOB.me.name)}${typeof goldFlair === "function" && goldFlair(BOB.me.name) ? " 🥇" : ""}</a>${BOB.isAdmin() ? ' <a class="who-chip" href="#/mod" title="Moderation">🛡️</a>' : ""}`;
   else c.innerHTML = `<a class="who-chip" href="#/join">🔑 Join / log in</a>`;
 }
 BOB.ready = (async () => { try { const j = await BOB.api("GET", "/api/me"); BOB.me = j.user; } catch (e) { } bobHeader(); })();

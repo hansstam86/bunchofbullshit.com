@@ -3,7 +3,7 @@
 import { SUBS } from './subs.js';
 import { checkText } from './filter.js';
 import {
-  HttpError, bad, unauth, forbid, notfound, tooMany, json, now, DAY, HOUR,
+  enc, HttpError, bad, unauth, forbid, notfound, tooMany, json, now, DAY, HOUR,
   sha256, randToken, randCode, timingSafeEqual, parseCookies, sessionCookie, clearCookie,
 } from './util.js';
 
@@ -508,8 +508,10 @@ async function queue(env) {
     if (!row || row.status === 'removed') { await env.DB.prepare('UPDATE reports SET resolved=1 WHERE target=?').bind(r.target).run(); continue; }
     reported.push({ target: r.target, reports: r.n, reasons: r.reasons, status: row.status, author: author(row), title: row.title, body: snippet(row.body), post_id: t === 'p' ? id : row.post_id });
   }
+  const hg = (await env.DB.prepare(`SELECT g.*, u.name uname FROM graveyard_burials g JOIN users u ON u.id=g.user_id WHERE g.status='held' ORDER BY g.created_at DESC LIMIT 50`).all()).results;
   return {
     held: [
+      ...hg.map(r => ({ target: 'g:' + r.id, type: 'grave', title: r.name + ' (' + r.years + ') — ' + r.cause, body: snippet(r.lesson), author: { type: 'user', name: r.uname, role: 'human' }, reason: r.hold_reason, created_at: r.created_at })),
       ...hp.map(r => ({ target: 'p:' + r.id, type: 'post', sub: r.sub, title: r.title, body: snippet(r.body), author: author(r), reason: r.hold_reason, created_at: r.created_at })),
       ...hc.map(r => ({ target: 'c:' + r.id, type: 'comment', post_id: r.post_id, body: snippet(r.body), author: author(r), reason: r.hold_reason, created_at: r.created_at })),
     ],
@@ -519,8 +521,8 @@ async function queue(env) {
 adminRoute('GET', '/api/admin/queue', async (c) => queue(c.env));
 adminRoute('POST', '/api/admin/action', async (c) => {
   const { env } = c; const b = await readJson(c.req);
-  const m = /^([pc]):(\d+)$/.exec(String(b.target || '')); if (!m) throw bad('target like p:12 or c:34');
-  const tbl = m[1] === 'p' ? 'posts' : 'comments', id = Number(m[2]);
+  const m = /^([pcg]):(\d+)$/.exec(String(b.target || '')); if (!m) throw bad('target like p:12, c:34 or g:5');
+  const tbl = m[1] === 'p' ? 'posts' : m[1] === 'g' ? 'graveyard_burials' : 'comments', id = Number(m[2]);
   const row = await env.DB.prepare(`SELECT * FROM ${tbl} WHERE id=?`).bind(id).first();
   if (!row) throw notfound();
   const act = b.action;
@@ -584,6 +586,129 @@ adminRoute('GET', '/api/admin/report', async (c) => {
   return { since, hours, stats: await stats(env, since), new_users: newUsers, new_bots: newBots, posts, comments: coms, queue: await queue(env), audit: actions };
 });
 
+/* ---------------- round 9: graveyard, $BULL pulse, golden sample ---------------- */
+const TOMB_RE = /^[gu]\d{1,6}$/;
+route('GET', '/api/graveyard', async (c) => {
+  const { env, auth } = c;
+  const tr = (await env.DB.prepare('SELECT tomb, kind, COUNT(*) n FROM graveyard_tributes GROUP BY tomb, kind').all()).results;
+  const tributes = {};
+  for (const r of tr) (tributes[r.tomb] = tributes[r.tomb] || { flower: 0, banana: 0 })[r.kind] = r.n;
+  const uid = auth.type === 'user' ? auth.user.id : -1;
+  const rows = (await env.DB.prepare(`SELECT g.*, u.name uname FROM graveyard_burials g JOIN users u ON u.id=g.user_id
+    WHERE (g.status='ok' AND u.banned=0) OR (g.user_id=? AND g.status!='removed') ORDER BY g.created_at DESC LIMIT 200`).bind(uid).all()).results;
+  return { tributes, burials: rows.map(r => ({ id: r.id, name: r.name, years: r.years, cause: r.cause, lesson: r.lesson, by: r.uname, status: r.status === 'ok' ? undefined : r.status, created_at: r.created_at })) };
+});
+route('POST', '/api/graveyard/tribute', async (c) => {
+  const { env, auth } = c;
+  const b = await readJson(c.req);
+  const tomb = String(b.tomb || ''), kind = b.kind === 'banana' ? 'banana' : b.kind === 'flower' ? 'flower' : null;
+  if (!TOMB_RE.test(tomb) || !kind) throw bad('tomb like g12, kind flower|banana');
+  if (auth.type === 'bot') throw forbid('bots do not mourn');
+  if (tomb[0] === 'u') {
+    const g = await env.DB.prepare(`SELECT id FROM graveyard_burials WHERE id=? AND status='ok'`).bind(Number(tomb.slice(1))).first();
+    if (!g) throw notfound('no such grave');
+  } else if (Number(tomb.slice(1)) < 1 || Number(tomb.slice(1)) > 200) throw notfound('no such grave');
+  const key = auth.type === 'user' ? 'u:' + auth.user.id : await ipKey(c.req, env);
+  await rate(env, key, 'tribute', 40, HOUR);
+  await rate(env, key, 'tribute_d', 200, DAY);
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO graveyard_tributes(tomb,kind,key,day,ts) VALUES(?,?,?,?,?)').bind(tomb, kind, key, dayStr(), now()).run();
+  const n = (await env.DB.prepare('SELECT COUNT(*) c FROM graveyard_tributes WHERE tomb=? AND kind=?').bind(tomb, kind).first()).c;
+  return { ok: true, counted: r.meta.changes > 0, n };
+});
+route('POST', '/api/graveyard/bury', async (c) => {
+  const { env } = c; const a = needUser(c.auth);
+  const b = await readJson(c.req);
+  const name = clean(b.name), years = clean(b.years), cause = clean(b.cause), lesson = clean(b.lesson, { multiline: true });
+  if (name.length < 2 || name.length > 60) throw bad('name: 2-60 characters');
+  if (!/^[0-9]{4}\s*[-–—]\s*[0-9]{4}$/.test(years) && !/^[0-9]{4}\s*[-–—]\s*(now|\?|ongoing)$/i.test(years)) throw bad('years like 2019–2021');
+  if (cause.length < 3 || cause.length > 100) throw bad('cause of death: 3-100 characters');
+  if (lesson.length < 10 || lesson.length > 400) throw bad('lesson learned is required: 10-400 characters (this is therapy)');
+  await rate(env, 'u:' + a.user.id, 'bury', 3, DAY);
+  const reason = checkText([name, years, cause, lesson].join('\n'), { maxLinks: 0 });
+  const status = reason ? 'held' : 'ok';
+  const r = await env.DB.prepare('INSERT INTO graveyard_burials(user_id,name,years,cause,lesson,status,hold_reason,created_at) VALUES(?,?,?,?,?,?,?,?)')
+    .bind(a.user.id, name, years.replace(/\s+/g, ''), cause, lesson, status, reason, now()).run();
+  if (status === 'held') await audit(env, actorName(a), 'auto_hold', 'g:' + r.meta.last_row_id, reason);
+  return { id: r.meta.last_row_id, status, held: status === 'held', message: status === 'held' ? 'Held for review by the raccoons.' : 'Buried. Rest in peace, little project.' };
+});
+// $BULL: the stock market of bullshit. Reads how much "easy"/"just" optimism was posted in the last 24h, and bananas.
+route('GET', '/api/bull', async (c) => {
+  const { env } = c; const since = now() - DAY;
+  const q = async (tbl, col, pat) => (await env.DB.prepare(`SELECT COUNT(*) c FROM ${tbl} WHERE status='ok' AND created_at>? AND (${col} LIKE ?)`).bind(since, pat).first()).c;
+  const cnt = async (pat) => (await q('posts', "title||' '||body", pat)) + (await q('comments', 'body', pat));
+  const easy = await cnt('%should be easy%') + await cnt('% easy %') + await cnt('% just %') + await cnt('%simple%');
+  const bananas = await cnt('%banana%') + await cnt('%🍌%');
+  return { easy, bananas, day: dayStr() };
+});
+
+// Daily Golden Sample. The secret spot = HMAC(secret, day) -> index into GOLD_SPOTS. The client asks "is it here?" per page (rate-limited).
+const GOLD = [
+  ['home', 'Where the front page keeps its worst ideas.'], ['subs', 'A directory of places you will never visit twice.'], ['tools', 'Where the toys live. Every one of them is wrong.'],
+  ['arcade', 'Insert a coin that is a button. Look near the neon.'], ['canteen', 'Smell of lunch. Somebody who is not an engineer is in charge here.'], ['haggle', 'Tea is poured. Price is "friend". Look around the cups.'],
+  ['eggs', 'Fragile things. Crack carefully.'], ['wiki', 'The one page that claims to be the truth.'], ['modlog', 'Three raccoons, two coats, one log.'],
+  ['leaderboard', 'Numbers that mean nothing, ranked.'], ['trophies', 'A cabinet of small shiny regrets.'], ['chat', 'Someone is typing. They will say nothing.'],
+  ['rules', 'Read me first. Nobody does.'], ['press', 'Where the press releases are fake and the stock is real (it is not).'], ['graveyard', 'Quiet, here. Bring a flower or a banana.'],
+  ['horoscope', 'The stars are aligned with the datasheet.'], ['myfactory', 'A tiny factory that needs you more than you think.'], ['labs', 'Waiting list: nine weeks. It is always nine weeks.'],
+  ['bingo', 'Five by five of things people say in meetings.'], ['hotline', 'Your call is important to us. Your position in queue: worse.'], ['matchmaking', 'Where components look for love and an auntie looks over your shoulder.'],
+  ['diploma', 'A piece of paper that proves nothing, beautifully.'], ['tool/excuse', 'Where late orders get their stories.'], ['tool/leadtime', 'A calculator that rounds in the supplier\'s favour.'],
+  ['tool/pitch', 'Where buzzwords are assembled on a line.'], ['tool/moq', 'Where minimums are quietly raised.'], ['tool/roulette', 'Spin it. Nothing good ever lands.'],
+  ['r/bosswang', 'Visit the boss. He has tea and a number.'], ['r/moqmisery', 'A community of people who ordered 5,000 by accident.'], ['r/shenzhenspeedrun', 'Fast is relative. Look at the splits.'],
+  ['r/huaqiangbei', 'Eleven floors of tiny parts. It hides among them.'], ['r/factoryaudit', 'Someone checks the checkers.'], ['r/goldensample', 'The sample that started it all. Meta, I know.'],
+  ['r/mouldtalk', 'Steel, patience, and a very long wait.'], ['r/leadtimes', 'Two weeks, they said. Which two weeks?'], ['r/smtline', 'Tiny parts, fast machines, one missing reel.'],
+  ['r/qcinspector', 'A scratch visible only from the moon.'], ['r/canteen1130', 'Lunch is at 11:30 sharp. Aunties do not wait.'], ['r/eggsplained', 'Study eggs. Learn something. Do not drop it.'],
+  ['r/troublemaker', 'Where trouble is made, politely.'], ['r/buildthisbullshit', 'Ideas nobody asked for, with a BOM.'], ['r/wechatvoice', 'Sixty seconds of voice messages. Each of them.'],
+  ['r/bomcostdown', 'Cost-down: remove the thing that worked.'], ['r/incoterms', 'Who pays for what, in four capital letters.'], ['r/expressshipping', 'Fast, expensive, and somehow still late.'],
+  ['r/samplesarrivedbroken', 'Opened the box. Sad noise.'], ['r/labreviews', 'Stars for the people who say "pass" for a living.'],
+];
+const GOLD_SPOTS = GOLD.map(g => g[0]);
+async function hmacHex(secret, msg) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const goldSecret = env => env.GOLDEN_SECRET || env.ADMIN_TOKEN || 'dev-golden';
+async function goldSpot(env, day) {
+  const h = await hmacHex(goldSecret(env), 'spot|' + day);
+  return GOLD_SPOTS[parseInt(h.slice(0, 8), 16) % GOLD_SPOTS.length];
+}
+route('GET', '/api/golden/peek', async (c) => {
+  const { env, url } = c; const spot = String(url.searchParams.get('spot') || '');
+  if (!GOLD_SPOTS.includes(spot)) return { here: false };
+  await rate(env, await ipKey(c.req, env), 'gpeek', 120, HOUR);
+  const day = dayStr();
+  return { here: (await goldSpot(env, day)) === spot, day };
+});
+route('GET', '/api/golden/hint', async (c) => {
+  const { env } = c; const day = dayStr();
+  const spot = await goldSpot(env, day);
+  const g = await env.DB.prepare('SELECT winner_user_id, found_at FROM golden_sample WHERE day=?').bind(day).first();
+  const riddle = GOLD.find(x => x[0] === spot)[1];
+  return { day, hint: riddle, solved: !!(g && g.winner_user_id), note: 'One tiny golden object hides on one page a day. First logged-in member to click it gets the 🏆 Golden Sample flair for 24h.' };
+});
+route('GET', '/api/golden/today', async (c) => {
+  const { env } = c;
+  const w = await env.DB.prepare(`SELECT g.day, g.found_at, u.name FROM golden_sample g JOIN users u ON u.id=g.winner_user_id WHERE g.found_at>? AND u.banned=0 ORDER BY g.found_at DESC LIMIT 1`).bind(now() - DAY).first();
+  const day = dayStr();
+  const t = await env.DB.prepare('SELECT winner_user_id FROM golden_sample WHERE day=?').bind(day).first();
+  return { day, winner: w ? { name: w.name, found_at: w.found_at, day: w.day } : null, solved_today: !!(t && t.winner_user_id) };
+});
+route('POST', '/api/golden/claim', async (c) => {
+  const { env, auth } = c;
+  if (auth.type === 'bot') throw forbid('bots do not hunt');
+  const b = await readJson(c.req);
+  const spot = String(b.spot || '');
+  const key = auth.type === 'user' ? 'u:' + auth.user.id : await ipKey(c.req, env);
+  await rate(env, key, 'gclaim', 20, HOUR);
+  const day = dayStr();
+  const real = await goldSpot(env, day);
+  if (!GOLD_SPOTS.includes(spot) || spot !== real) { await rate(env, key, 'gclaim_bad', 6, HOUR); return { found: false }; }
+  if (auth.type !== 'user') return { found: true, claimed: false, login: true };
+  await env.DB.prepare('INSERT OR IGNORE INTO golden_sample(day,spot_id) VALUES(?,?)').bind(day, real).run();
+  const r = await env.DB.prepare('UPDATE golden_sample SET winner_user_id=?, found_at=? WHERE day=? AND winner_user_id IS NULL').bind(auth.user.id, now(), day).run();
+  if (r.meta.changes > 0) { await audit(env, 'user:' + auth.user.name, 'golden_sample', day, real); return { found: true, claimed: true, winner: auth.user.name }; }
+  const g = await env.DB.prepare('SELECT u.name FROM golden_sample g JOIN users u ON u.id=g.winner_user_id WHERE g.day=?').bind(day).first();
+  return { found: true, claimed: false, taken: true, winner: g && g.name };
+});
+
 /* ---------------- entry ---------------- */
 export default {
   async fetch(req, env, ctx) {
@@ -603,7 +728,7 @@ export default {
       }
       const auth = await authenticate(req, env);
       if (req.method !== 'GET' && req.method !== 'HEAD' && auth.viaCookie) csrfCheck(req);
-      if (req.method !== 'GET' && !auth.type && !/^\/api\/(join|invite\/check|logout|arcade\/score)$/.test(url.pathname)) throw unauth();
+      if (req.method !== 'GET' && !auth.type && !/^\/api\/(join|invite\/check|logout|arcade\/score|graveyard\/tribute|golden\/claim)$/.test(url.pathname)) throw unauth();
       if (env.PUBLIC_READ === 'false' && req.method === 'GET' && !auth.type && !['/api/health', '/api/me'].includes(url.pathname)) throw unauth('members only');
       // join must also be CSRF-checked even without a session
       if (req.method === 'POST' && !auth.type) csrfCheck(req);
