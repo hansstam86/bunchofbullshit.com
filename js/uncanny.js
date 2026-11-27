@@ -5,7 +5,8 @@
 Object.assign(TROPHIES,{
  unc_sane:["📴","Sanity Check","Turned Sanity mode on. Was it you?"],
  unc_back:["🚪","Level 3 AM","Found the empty factory."],
- unc_r0:["👻","Zero Members, 4,812 Online","Visited r/0members."]
+ unc_r0:["👻","Zero Members, 4,812 Online","Visited r/0members."],
+ unc_stalls:["🚶","Same Stall, Again","Walked the stall corridor."]
 });
 const UNC=(function(){
  const FORCE=/[?&]uncanny=all\b/.test(location.search);
@@ -39,7 +40,7 @@ const UNC=(function(){
  .unc-type i{font-style:normal;animation:uncd 1.4s infinite}.unc-type i:nth-child(2){animation-delay:.25s}.unc-type i:nth-child(3){animation-delay:.5s}
  @keyframes uncd{0%,60%,100%{opacity:.2}30%{opacity:1}}
  .unc-ghost{font-size:12px;color:var(--mute);margin-top:4px;cursor:pointer;font-style:italic}
- .unc-sug{font-size:12px;color:var(--mute);position:absolute;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;z-index:6;cursor:pointer}
+ .unc-sug{font-size:12px;color:var(--mute);position:fixed;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;z-index:6;cursor:pointer}
  .unc-helper{position:fixed;right:12px;bottom:12px;z-index:15;max-width:240px;background:var(--card);color:var(--ink);border:1px solid var(--bd);border-radius:12px;padding:10px 28px 10px 12px;font-size:12px;box-shadow:0 2px 12px #0003}
  .unc-eyes{position:fixed;z-index:14;display:flex;gap:4px;padding:2px}
  .unc-eyes .e{width:22px;height:22px;border-radius:50%;background:#f4f1e4;border:1px solid #222;position:relative;overflow:hidden}
@@ -200,9 +201,9 @@ const UNC=(function(){
  }
 
  /* ---- post page effects ---- */
- let postSince=0,postTitle="";
+ let postSince=0,postTitle="",postSinceId=null;
  function postPage(id){
-  postSince=Date.now();
+  postSince=Date.now();postSinceId=id;
   reads[id]=(reads[id]||0)+1;LS.set("unc_reads",reads);const n=reads[id];
   const pc=document.getElementById("pc");if(!pc)return;
   const h=pc.querySelector("h2.t");postTitle=h?h.textContent:"";
@@ -217,9 +218,11 @@ const UNC=(function(){
    const lines=[ls?`i was just in r/${ls}. you were too.`:"i was just here. you were too.",`that's ${n>1?"the "+(n>2?n+"th":"second")+" time":"the first time"} you read this. i counted too.`,`i read this at ${hhmm(new Date())}. same chair.`,"you're going to scroll down now."];
    const d=document.createElement("div");d.className="c unc-x";
    d.innerHTML=`<div class="who"><a href="#/u/${encodeURIComponent(twin(me))}">${esc(twin(me))}</a> · 1 point · just now</div><div class="ctxt">${esc(U.pick(lines))}</div>`;cl.insertBefore(d,cl.firstChild)},FORCE?1500:5000+Math.random()*7000)}
+  postB(id,n);
  }
  function leavePost(){
-  if(!postSince)return;const s=(Date.now()-postSince)/1000;postSince=0;
+  if(!postSince)return;const s=Math.round((Date.now()-postSince)/1000);postSince=0;postSinceId=null;
+  if(U.on("readTime")&&(s<6||FORCE)&&(FORCE||Math.random()<.5))chipMsg(`You read that in ${Math.max(1,s)} second${s===1?"":"s"}. Estimated reading time: 4 min. We believe you.`);
  }
 
  /* ---- page decorators (wrapping existing views) ---- */
@@ -265,7 +268,7 @@ const UNC=(function(){
   <div>The lights are on. Nobody is here. The line is running anyway. It makes no sound. <span id="unc-t">03:07</span> — the clock hasn't moved.</div>
   <div class="meta" style="color:#8f8a60">0 people here. 0 units/hour. 100 % yield.</div>
   <div id="unc-rows" class="unc-corr" style="margin:12px 0"></div>
-  <div style="margin-top:10px"><button class="btn ghost" id="unc-door">🚪 OPEN</button> <span class="meta">(the sign says OPEN. It's not.)</span></div>
+  <div style="margin-top:10px"><button class="btn ghost" id="unc-door">🚪 OPEN</button> <span class="meta">(the sign says OPEN. It's not.)</span> · <a href="#/backrooms/stalls">🚶 stall corridor →</a></div>
   <div style="margin-top:10px"><a href="#/r0">r/0members</a> · <a href="#/" id="unc-exit">exit</a></div></div>`;
   const rows=$("#unc-rows");let n=0;const add=k=>{for(let i=0;i<k&&n<500;i++,n++)rows.textContent+=cell+"\n"};add(26);
   const more=()=>{if(!document.getElementById("unc-rows")){removeEventListener("scroll",more);return}if(innerHeight+scrollY>document.body.scrollHeight-300)add(10)};addEventListener("scroll",more,{passive:true});
@@ -281,7 +284,7 @@ const UNC=(function(){
   for(let i=0;i<4;i++)add();
   const iv=setInterval(()=>{if(!document.getElementById("unc-r0")||++n>30){clearInterval(iv);if(document.getElementById("unc-r0")&&n>30)box.insertBefore(mk(`<div class="body meta">…they stopped. all 4,812 of them. at once.</div>`,"post"),box.firstChild);return}add()},FORCE?900:3500);
   setSide("")}
- try{const oldR=window.r12Route;window.r12Route=function(k,seg){if(k==="backrooms"){backrooms();return true}if(k==="r0"){r0();return true}return typeof oldR==="function"?oldR(k,seg):false}}catch(e){}
+ try{const oldR=window.r12Route;window.r12Route=function(k,seg){if(k==="backrooms"){if(seg&&seg[1]==="stalls")stalls();else backrooms();return true}if(k==="r0"){r0();return true}return typeof oldR==="function"?oldR(k,seg):false}}catch(e){}
 
  /* ---- helper bubble (apologises too much) ---- */
  const SORRY=["Hi! I'm Helper. Sorry. I'm here to help. Sorry.","Sorry, did I interrupt you? I'm sorry for asking.","I noticed you looked at the screen. Sorry. Do you need anything? Sorry.","Sorry for apologising. Sorry for saying sorry about sorry.","I could help. Or I could stay quiet. I'm sorry I can't decide."];
@@ -291,15 +294,219 @@ const UNC=(function(){
    const h=dismissable(mk(`🤖 <b>Helper</b><div class="hmsg">${esc(SORRY[0])}</div>`,"unc-helper unc-x"));document.body.appendChild(h);
    let i=0;const iv=setInterval(()=>{if(!document.body.contains(h)){clearInterval(iv);return}i++;if(i>=SORRY.length){clearInterval(iv);return}h.querySelector(".hmsg").textContent=SORRY[i]},FORCE?3500:7000)},FORCE?2200:delay)}
 
+ /* =====================================================================
+    BATCH B (round 14). Same rules: rare, dismissable, Sanity-mode aware, no motion.
+    ===================================================================== */
+ Object.assign(U.flags,{viewing:1,readTime:1,echo:1,tickerSelf:1,blurComment:1,footCount:1,titleBlur:1,selfPost:1,modsQuirk:1,dave:1,typo:1,frozen:1,logoTilt:1,emojiBig:1,hgLast:1,usual:1,boss:1,stalls:1,lost:1,draft:1,goldenNote:1,arcDefects:1,crumb:1,modTomorrow:1,faster:1,chatPast:1});
+ const hash=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+ const dayKey=()=>typeof todayKey==="function"?todayKey():new Date().toISOString().slice(0,10);
+ function waitFor(fn,cb,tries){tries=tries===undefined?24:tries;const r=fn();if(r){cb(r);return}if(tries>0)setTimeout(()=>waitFor(fn,cb,tries-1),150)}
+ function chipMsg(t,ms){const c=mk(esc(t),"unc-chip unc-x unc-wrapchip");c.style.cursor="pointer";c.title="click to dismiss";c.onclick=()=>c.remove();document.body.appendChild(c);
+  setTimeout(()=>{c.style.opacity=0;setTimeout(()=>c.remove(),1100)},ms||5200)}
+ function fakeComment(who,text,o){o=o||{};const d=document.createElement("div");d.className="c unc-x";
+  const pts=o.pts===undefined?1:o.pts;
+  d.innerHTML=`<div class="who"><a href="#/u/${encodeURIComponent(who)}">${esc(who)}</a>${o.bot?` <span class="stamp">bot?</span>`:""} · ${pts} point${pts===1?"":"s"} · ${o.ago||"just now"}</div><div class="ctxt">${esc(text)}</div><div class="kids"></div>`;return d}
+ function putComment(d,where){const cl=document.getElementById("cl");if(!cl)return false;
+  if(where==="top")cl.insertBefore(d,cl.firstChild);
+  else if(where==="mid"&&cl.children.length>2){const k=2+Math.floor(Math.random()*Math.min(4,cl.children.length-2));cl.insertBefore(d,cl.children[k]||null)}
+  else cl.appendChild(d);return true}
+
+ /* ---- extra css ---- */
+ const cssB=document.createElement("style");cssB.textContent=`
+ .unc-wrapchip{max-width:min(320px,calc(100vw - 20px));line-height:1.35}
+ body.unc-tilt:not(.unc-off) #logo{transform:rotate(.4deg)}
+ .unc-big{display:inline-block;transform:scale(1.02);transform-origin:left center}
+ body.unc-off .unc-big{transform:none}
+ body.unc-off .unc-hasq .unc-o{display:inline!important}
+ .unc-hasq .unc-o{display:none}
+ .unc-view{font-size:12px;color:var(--mute);margin:-4px 0 8px 4px}
+ .unc-self .hide{cursor:pointer;margin-left:10px;color:var(--mute);font-size:12px}
+ .unc-draft{font-size:12px;color:var(--mute);font-style:italic;margin-top:4px;cursor:pointer}
+ .unc-bot b{font-weight:600}
+ @media (max-width:640px){
+  .unc-helper{right:8px;left:8px;max-width:none;bottom:8px}
+  .unc-chip{left:8px;right:8px;bottom:8px;max-width:none;text-align:center}
+  .unc-bar{font-size:12px;padding:6px 32px 6px 8px}
+ }`;document.head.appendChild(cssB);
+
+ /* ---- visit counters / small global things (59, 20, 8) ---- */
+ const t0=Date.now();
+ function logoTilt(){if(V>=3&&U.on("logoTilt"))document.body.classList.add("unc-tilt")}
+ function footCount(){
+  if(!U.on("footCount"))return;const f=document.querySelector("footer");if(!f||document.getElementById("unc-count"))return;
+  const base=(typeof SUBLIST!=="undefined"&&SUBLIST.length)||107;let n=Math.max(100,base-(V-1));
+  const s=mk(`${n} communities`,"unc-x");s.id="unc-count";s.style.cssText="margin-top:4px;font-size:11px;color:var(--mute)";f.appendChild(s);
+  setTimeout(()=>{if(U.on("footCount")&&document.body.contains(s)&&n>100){n--;s.textContent=n+" communities"}},FORCE?5000:90000);
+ }
+ function tickerSelf(){
+  const tk=document.getElementById("ticker");if(!tk||!U.on("tickerSelf"))return;
+  setTimeout(()=>{if(!U.on("tickerSelf")||document.getElementById("unc-tk"))return;
+   const m=Math.max(10,Math.round((Date.now()-t0)/60000));
+   const s=mk("     ·     🐂 visitor has been here "+(FORCE?12:m)+" minutes. no pressure.","unc-x");s.id="unc-tk";s.style.display="inline";tk.appendChild(s)},FORCE?4000:10*60000);
+ }
+
+ /* ---- tab title (24) + blur comment (18) ---- */
+ let titleSaved=null;
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+   if(U.P("titleBlur",.5)){titleSaved=document.title;document.title="are you still there?"}else titleSaved=null;return}
+  const away=hiddenAt?Math.round((Date.now()-hiddenAt)/1000):0;
+  if(titleSaved!==null){const keep=titleSaved;titleSaved=null;
+   if(document.title==="are you still there?"){document.title=U.sane()?keep:`welcome back (it was ${away} s)`;const mine=document.title;
+    setTimeout(()=>{if(document.title===mine||document.title==="are you still there?")document.title=keep},6000)}}
+  const pid=postId();
+  if(pid&&document.getElementById("cl")&&(away>=5||(FORCE&&away>=0))&&U.P("blurComment",.5)){
+   putComment(fakeComment(twin(myName()),"hi again"),"top")}
+ });
+
+ /* ---- post page, batch B ---- */
+ function postB(id,n){
+  const same=()=>postId()===id&&U.on();
+  /* 97 breadcrumb */
+  if(U.P("crumb",.4)){const cr=document.querySelector("#app .crumb");if(cr&&!cr.querySelector(".unc-crumb"))cr.insertAdjacentHTML("beforeend",`<span class="unc-crumb unc-x"> › this page</span>`)}
+  /* 2 viewing count */
+  if(U.P("viewing",.4)){const pc=document.getElementById("pc");
+   if(pc){const v=mk(`👁 <b>1 person</b> is viewing this (you)`,"unc-view unc-x");pc.insertAdjacentElement("afterend",v);
+    setTimeout(()=>{if(same()&&document.body.contains(v))v.innerHTML="👁 <b>2 people</b> are viewing this"},FORCE?4000:20000)}}
+  /* 4 echo (2nd+ visit) */
+  if(V>=2&&U.P("echo",.2)){setTimeout(()=>{if(!same())return;const ls=LS.get("unc_lastsub",null);
+   putComment(fakeComment("nobody_in_particular",ls?`saw you in r/${ls} earlier. nice.`:"saw you earlier. nice.",{bot:1,pts:0}),"bottom")},FORCE?2500:8000+Math.random()*6000)}
+  /* 42 Dave */
+  if(U.P("dave",.15)){setTimeout(()=>{if(!same())return;
+   putComment(fakeComment("Dave_4821","As a fellow organic being, I also enjoy reading posts with my eyes. Please continue.",{pts:14,ago:"2 hours"}),"mid")},FORCE?3200:9000+Math.random()*8000)}
+  /* 43 typo trail */
+  if(U.P("typo",.15)){setTimeout(()=>{if(!same())return;
+   const a=fakeComment("helpful_bot_7","this is teh answer",{bot:1,pts:3,ago:"3 min"});let k=a.querySelector(".kids");
+   ["*the","*teh","*the"].forEach((t,i)=>{const c=fakeComment("helpful_bot_7",t,{bot:1,pts:1,ago:(2-Math.min(i,1))+" min"});k.appendChild(c);k=c.querySelector(".kids")});
+   putComment(a,"mid")},FORCE?3600:11000+Math.random()*8000)}
+  /* 99 faster than 94% */
+  if(U.P("faster",.2)){setTimeout(()=>{if(!same())return;
+   putComment(fakeComment("reading_speed_bot","you're reading this faster than 94% of readers.",{bot:1,pts:2,ago:"1 min"}),"bottom")},FORCE?4200:10000+Math.random()*8000)}
+ }
+
+ /* ---- feed, batch B (29, 52, 60) ---- */
+ function feedB(){
+  const feed=document.getElementById("feed");if(!feed)return;
+  const posts=[...feed.querySelectorAll(".post:not(.ad)")];if(posts.length<3)return;
+  /* 52 frozen age */
+  if(U.P("frozen",.9)){const ix=hash(dayKey()+"|frozen")%Math.min(8,posts.length);const m=posts[ix].querySelector(".body > .meta");
+   if(m){const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/(just now|\d+ \w+) ago/.test(t.textContent)&&!/from now/.test(t.textContent)){t.textContent=t.textContent.replace(/(just now|\d+ \w+) ago/,"4 minutes ago");break}}}}
+  /* 60 one emoji 2% larger */
+  if(U.P("emojiBig",.9)){const sl=[...feed.querySelectorAll(".post:not(.ad) a.sl")].slice(0,12);
+   if(sl.length){const a=sl[hash(dayKey()+"|emoji")%sl.length];const txt=a.textContent;const sp=txt.indexOf(" ");
+    if(sp>0&&!a.querySelector(".unc-big")){a.textContent="";const s=document.createElement("span");s.className="unc-big";s.textContent=txt.slice(0,sp);a.appendChild(s);a.appendChild(document.createTextNode(txt.slice(sp)))}}}
+  /* 29 post by your twin */
+  if(U.P("selfPost",.2)&&!feed.querySelector(".unc-self")){
+   const q=(LS.get("unc_lastq","")||"").trim().slice(0,60),title=q||"i found the same thing you did",me=twin(myName());
+   const sb=(typeof SUBLIST!=="undefined"&&SUBLIST.length)?SUBLIST[hash(dayKey()+me)%SUBLIST.length]:"all";const e=(typeof SUBS!=="undefined"&&SUBS[sb]&&SUBS[sb].e)||"🐂";
+   const p=mk(`<div class="votes"><div class="n">1</div></div><div class="body"><div class="meta"><a class="sl" href="#/r/${esc(sb)}">${e} r/${esc(sb)}</a> · Posted by <a href="#/u/${encodeURIComponent(me)}">u/${esc(me)}</a> just now</div>
+    <h2 class="t"><a href="#/search?q=${encodeURIComponent(title)}">${esc(title)}</a></h2><div class="acts"><span class="meta">💬 0 comments</span><span class="hide" role="button" tabindex="0">✕ hide</span></div></div>`,"post unc-x unc-self");
+   p.querySelector(".hide").onclick=()=>p.remove();
+   const ref=posts[Math.min(2,posts.length-1)];ref.insertAdjacentElement("afterend",p)}
+ }
+
+ /* ---- wraps: sidebar mods (30), canteen (72), haggle (71,73), golden (91), arcade (92), modlog (98) ---- */
+ let modQ=null;
+ function modsQuirk(){
+  if(modQ===null)modQ=U.P("modsQuirk",.5);if(!modQ||!U.on("modsQuirk"))return;
+  const box=[...side.querySelectorAll(".box")].find(b=>{const h=b.querySelector("h3");return h&&/Moderators/.test(h.textContent)});
+  if(!box||box.classList.contains("unc-hasq"))return;const ul=box.querySelector("ul"),mt=box.querySelector(".meta");if(!ul||!mt)return;
+  box.classList.add("unc-hasq");mt.classList.add("unc-o");
+  const li=document.createElement("li");li.className="unc-x";li.innerHTML=`<a href="${lu("raccoon_mod_4")}">🦝 u/raccoon_mod_4</a> <span class="meta">(listed)</span>`;ul.appendChild(li);
+  const q=document.createElement("span");q.className="meta unc-x";q.textContent="3 mods · 4 listed";mt.insertAdjacentElement("afterend",q)}
+ wrap("setSide",modsQuirk);
+ wrap("viewCanteen",()=>{
+  if(!U.P("usual",.9))return;const g=app.querySelector(".cn-grid");if(!g)return;const mah=1100+hash(myName()+"|usual")%2900;
+  g.insertAdjacentElement("afterend",mk(`<div class="meta"><b>Not on the menu</b></div><h2 class="cn-dish">🍚 The usual</h2><div class="meta">⚡ ${mah.toLocaleString("en")} mAh · queue 0 min · 1 person</div><div class="meta" style="margin-top:6px">Auntie made it already. You didn't order it. It's the same as last time.</div>`,"pcard cn-card unc-x"))});
+ /* haggle: 73 first visit line + 71 last number */
+ wrap("viewHaggle",()=>{
+  const seen=LS.get("unc_hgseen",0);if(!seen){LS.set("unc_hgseen",1)}
+  if((FORCE||!seen)&&U.P("boss",.9))prep(`🧔 <b>Boss Wang:</b> “Good to see you again.” <i>(You have never been here.)</i>`)});
+ const hgLine=()=>{
+  if(!U.P("hgLast",.9))return;const mb=document.querySelectorAll("#hgl .mb");if(mb.length!==1||mb[0].querySelector(".unc-x"))return;
+  const l=LS.get("unc_hglast",null);const s=document.createElement("span");s.className="unc-x";
+  s.textContent=l?` Last time you said $${(+l.p).toFixed(2)}, ${(+l.q).toLocaleString("en")} pieces. Same as last time?`:" Same as last time?";mb[0].appendChild(s)};
+ try{const oldW=window.haggleWire;if(typeof oldW==="function")window.haggleWire=function(){
+  const S0=LS.get("bhaggle",null);if(S0&&S0.turns>0)LS.set("unc_hglast",{p:S0.price,q:S0.qty});
+  const r=oldW.apply(this,arguments);try{hgLine()}catch(e){}return r}}catch(e){}
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#hgre");if(!b)return;
+  const S0=LS.get("bhaggle",null);if(S0&&S0.turns>0)LS.set("unc_hglast",{p:S0.price,q:S0.qty});setTimeout(()=>{try{hgLine()}catch(x){}},60)},true);
+ wrap("viewGolden",()=>{if(!U.P("goldenNote",.9))return;app.appendChild(mk(`¹ dimension C is 0.2 mm off. we didn't say which.`,"meta unc-x"))});
+ wrap("viewArcade",()=>{
+  if(!U.P("arcDefects",.9))return;const rat=app.querySelector(".arc-rat");if(!rat||typeof ARC==="undefined")return;
+  const n=ARC.played().length;rat.insertAdjacentElement("afterend",mk(`🔧 defects: ${n+1} <span style="opacity:.6">(you found ${n})</span>`,"arc-note unc-x"))});
+ wrap("viewModlog",()=>{
+  if(!U.P("modTomorrow",.6))return;const mt=document.getElementById("mt");if(!mt||!mt.rows.length)return;
+  const tr=document.createElement("tr");tr.className="unc-x";tr.innerHTML=`<td>tomorrow</td><td><a href="${lu("raccoon_mod_3")}">u/raccoon_mod_3</a></td><td>removed comment <a href="${lu("you")}">u/you</a></td><td>(not yet)</td>`;
+  mt.rows[0].insertAdjacentElement("afterend",tr)});
+ wrap("viewSearch",q=>{if(q&&String(q).trim())LS.set("unc_lastq",String(q).slice(0,60))});
+
+ /* ---- chat bots (100) ---- */
+ let prevRoute="";
+ function pastPage(h){
+  if(!h||h==="#"||h==="#/")return "the front page";
+  let m=h.match(/^#\/r\/([^/?]+)/);if(m)return "r/"+decodeURIComponent(m[1]);
+  if(/^#\/p\//.test(h)){const lp=LS.get("unc_lastpost",null);return lp&&lp.t?"“"+lp.t.slice(0,40)+"”":"a post"}
+  m=h.match(/^#\/([a-z0-9_-]+)/i);return m?m[1]:"somewhere"}
+ wrap("viewChat",()=>{
+  let armed=false;try{armed=!sessionStorage.getItem("unc_chat")&&U.P("chatPast",.7)}catch(e){}
+  const c=document.getElementById("chat");if(!armed||!c)return;
+  const ob=new MutationObserver(()=>{
+   if(!armed||!document.body.contains(c)){ob.disconnect();return}
+   const L=chatLog[chatBot];if(!L||L.length<3)return;const last=L[L.length-1];
+   if(last[0]==="bot"&&L[L.length-2][0]==="me"&&!/^\(you were/.test(last[1])){armed=false;ob.disconnect();try{sessionStorage.setItem("unc_chat","1")}catch(e){}
+    const pg=!prevRoute||/^#\/chat/.test(prevRoute)?"the front page":pastPage(prevRoute);
+    last[1]=`(you were on ${pg}. past tense.) `+last[1];
+    const nodes=c.querySelectorAll(".msg.bot");const nd=nodes[nodes.length-1];if(nd)nd.textContent=BOTS[chatBot].e+" "+last[1]}});
+  ob.observe(c,{childList:true})});
+
+ /* ---- post modal (86) ---- */
+ function modalHook(){
+  const pb=document.getElementById("pb");if(!pb||pb._unc)return;pb._unc=1;let st=0,t=0,note=null;
+  const clear=()=>{clearTimeout(t);t=0;st=0;if(note){note.remove();note=null}};
+  pb.addEventListener("input",()=>{
+   if(!pb.value.trim()){clear();return}
+   if(st!==0)return;if(!U.P("draft",.5)){st=-1;return}st=1;
+   t=setTimeout(()=>{if(!U.on("draft")||!pb.value.trim()){st=0;return}st=2;
+    note=dismissable(mk(`🤖 I read your draft. I'm fine with it.`,"unc-draft unc-x"));note.style.position="relative";note.style.paddingRight="26px";pb.insertAdjacentElement("afterend",note)},FORCE?1200:3000)});
+  ["pcancel","psubmit"].forEach(i=>{const b=document.getElementById(i);if(b)b.addEventListener("click",clear)});
+ }
+
+ /* ---- stall corridor (78) ---- */
+ function stalls(){
+  trophy("unc_stalls");document.title="Stall corridor · bunchofbullshit";
+  app.innerHTML=`<div class="pcard unc-c"><h1 style="margin:0 0 6px">🏭 Stall corridor</h1>
+  <div>The stalls look identical. They are identical. You've passed this one before. <span class="meta" style="color:#8f8a60">(60 rows. Then 60 more. It's a loop.)</span></div>
+  <div id="unc-st" class="unc-corr" style="margin:12px 0"></div>
+  <div><button class="btn ghost" id="unc-more">⬇ keep walking</button> <span class="meta" id="unc-sn" style="color:#8f8a60"></span></div>
+  <div style="margin-top:10px"><a href="#/backrooms">← back to the empty factory</a> · <a href="#/">exit</a></div></div>`;
+  const box=$("#unc-st");let rows=0,loops=0;
+  const add=()=>{let s="";for(let i=0;i<60;i++)s+="▯ stall 14-B  ▯ stall 14-B  ▯ stall 14-B  ▯ stall 14-B  ▯ stall 14-B\n";box.textContent+=s;rows+=60;loops++;
+   $("#unc-sn").textContent=loops>1?`lap ${loops}. same stall.`:"";if(loops>=8){$("#unc-more").disabled=true;$("#unc-sn").textContent="you've walked far enough. it's the same stall."}};
+  add();$("#unc-more").onclick=add;setSide("")}
+
+ /* ---- “just in case you got lost” (85) ---- */
+ let pageAt=Date.now();
+ function lostCheck(){
+  const dwell=Date.now()-pageAt;pageAt=Date.now();
+  let done=false;try{done=!!sessionStorage.getItem("unc_lost")}catch(e){}
+  if(done||(dwell<8000&&!FORCE)||document.querySelector(".unc-helper")||!U.P("lost",.35))return;
+  try{sessionStorage.setItem("unc_lost","1")}catch(e){}
+  setTimeout(()=>{if(!U.on("lost")||document.querySelector(".unc-helper"))return;const h=dismissable(mk(`🤖 <b>Helper</b><div class="hmsg">Just in case you got lost.</div>`,"unc-helper unc-x"));document.body.appendChild(h);setTimeout(()=>h.remove(),FORCE?30000:9000)},700)}
+ /* =================== end batch B =================== */
+
  /* ---- per-page hook ---- */
  let lastRoute="";
  function onPage(){
   if(!U.on())return;const hsh=curHash();
-  if(postSince&&!/^#\/p\//.test(hsh))leavePost();
+  lostCheck();
+  const pid0=postId();
+  if(postSince&&postSinceId!==pid0)leavePost();
   const sub=subOf();if(sub){subs[sub]=(subs[sub]||0)+1;LS.set("unc_subs",subs);LS.set("unc_lastsub",sub)}
   const pid=postId();
   setTimeout(()=>{ if(!U.on())return;
-   if(pid)postPage(pid);
+   if(pid)waitFor(()=>document.getElementById("pc")&&document.getElementById("cl")&&postId()===pid&&document.querySelector("#pc *"),()=>postPage(pid));
+   feedB();
    commentHook();searchHook();
    /* future-dated post in a feed */
    if(document.getElementById("feed")&&U.P("future",.35)){
@@ -307,13 +514,13 @@ const UNC=(function(){
     if(m){const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/\d+ (min|hours|days) ago/.test(t.textContent)){t.textContent=t.textContent.replace(/(\d+ (?:min|hours|days)) ago/,"in $1 (from now)");break}}}}
   },90);
  }
- addEventListener("hashchange",()=>{if(curHash()!==lastRoute){lastRoute=curHash();onPage()}});
+ addEventListener("hashchange",()=>{if(curHash()!==lastRoute){prevRoute=lastRoute;lastRoute=curHash();onPage()}});
 
  /* ---- boot ---- */
  U.boot=function(){
-  footer();clock();lastRoute=curHash();
+  footer();modsQuirk();footCount();logoTilt();tickerSelf();modalHook();clock();lastRoute=curHash();
   bars();spinner();startCursor();eyes(15000+Math.random()*30000);helper(20000+Math.random()*30000);
-  if(/^#\/(backrooms|r0|canteen|horoscope|myfactory|golden|search)/.test(curHash())||/never in the PRD/.test(app.textContent))route();
+  if(/^#\/(backrooms|r0|canteen|horoscope|myfactory|golden|search|modlog|haggle|chat|arcade)/.test(curHash())||/never in the PRD/.test(app.textContent))route();
   onPage();
  };
  return U})();
