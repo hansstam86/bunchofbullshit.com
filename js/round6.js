@@ -49,8 +49,8 @@ function ktvStart(){
  toast(reduced?"🎤 KTV (calm mode: no flashing). 30 s.":"🎤 KTV mode! 30 s of factory power ballads.",2500)}
 
 /* ===================== 2. Factory Canteen ===================== */
-const CAN_B=["Soft-Launch Congee (firmware 0.9)","Reflow-Roasted Egg","Dumpling Rev B (now with fewer bugs)","Pull-Test Noodles","Burn-In Porridge (40 hours)","Steamed Bun, Golden Sample","Soy Milk, Tolerance ±5%","Kapton-Thin Pancake","Egg Fried Rice (ECO 7)","Jianbing, Unvalidated","ESD-Safe Toast (grounded)","Congee With Five Toppings And One MOQ","Tea Egg, Lot-Traceable","Millet Porridge, Lead-Free"];
-const CAN_L=["Braised Tolerance Stack-Up","Reflow-Roasted Duck","ECO Soup (recipe changed 4 times)","Sweet-and-Sour Yield Loss","Kung Pao Rework","Mapo Tofu, Pre-Cert","Twice-Cooked Pork (second source)","Steamed Fish, FAI Passed","Dry-Fried Beans, Pending 8D","Hotpot With Supplier Guanxi","Red-Braised Pork, Approved Vendor List","Lemon Chicken, Not In The PRD","Cumin Lamb, ISO 9001-ish","Dan Dan Noodles, Lot 2284","Tomato Egg, Single Source","Eggplant, Fully Deburred","Crispy Tofu With Draft Angle","Cabbage, Unspecified Grade","Dumplings, One Per BOM Line","Fried Rice (Line 3 Special)"];
+const CAN_B=["Soft-Launch Congee (firmware 0.9)","Reflow-Roasted Egg","Dumpling Rev B (now with fewer bugs)","Pull-Test Noodles","Burn-In Porridge (40 hours)","Steamed Bun, Golden Sample","Soy Milk, Tolerance ±5%","Kapton-Thin Pancake","Egg Fried Rice (ECO 7)","Jianbing, Unvalidated","ESD-Safe Toast (grounded)","Congee With Five Toppings And One MOQ","Tea Egg 茶叶蛋, Passed Drop Test","Millet Porridge, Lead-Free"];
+const CAN_L=["Braised Tolerance Stack-Up","Reflow-Roasted Duck","ECO Soup (recipe changed 4 times)","Sweet-and-Sour Yield Loss","Kung Pao Rework","Mapo Tofu, Pre-Cert","Twice-Cooked Pork (second source)","Steamed Fish, FAI Passed","Dry-Fried Beans, Pending 8D","Hotpot With Supplier Guanxi","Red-Braised Pork, Approved Vendor List","Lemon Chicken, Not In The PRD","Cumin Lamb, ISO 9001-ish","Dan Dan Noodles, Lot 2284","Tomato Egg 番茄炒蛋, Single Source (add a basket)","Eggplant, Fully Deburred","Crispy Tofu With Draft Angle","Cabbage, Unspecified Grade","Dumplings, One Per BOM Line","Fried Rice (Line 3 Special)"];
 const CAN_D=["Night-Shift Ramen (DFM-friendly)","Leftover Lunch, Second Pass","Cold Noodles, Burn-In Complete","Congee Again (Rev C)","Stir-Fry Of Whatever Passed Incoming QC","Pickled Vegetables, Shelf Life 5 Years","Fried Rice, Rework Cell","Steamed Buns, Mould 2 Cavity 4 Only","Soup Of The Night (ask Mei)","Midnight Dumplings (Last-Time Buy)","Spicy Chicken, Thermal Limit Exceeded","Egg Drop Soup, Drop-Tested At 1.5 m"];
 const CAN_WEEK=[ /* 0 = Sunday */
  "Sunday: Fish That Nobody Ordered (the cat did)","Monday: Mould-Maintenance Soup","Tuesday: Tool-Change Tofu","Wednesday: 'Fresh From The Line' Fish (line was down)","Thursday: Fried Chicken (non-negotiable)","Friday: Fridge Clean-Out Stew (BOM cleared)","Saturday: Overtime Hotpot (it's free, it's a trap)"];
@@ -180,11 +180,11 @@ function hgReply(S,text){
  /* walk */
  if(has(/walk away|not a fit|goodbye|bye\b|i'?ll think|have to go|no deal|leave/)){acted=true;
   if(S.mood>=25){S.price=+Math.max(5.1,S.price*.94).toFixed(2);S.moq=Math.max(300,Math.round(S.moq*.8/50)*50);bump(-8);say("Wait wait wait! Friend! (He runs after you with a thermos.) OK. New number. Just for you. Look: "+S.price.toFixed(2)+" and MOQ "+S.moq.toLocaleString("en")+".");tip("walk","The ability to walk away is the strongest lever. Say it politely, mean it, and be ready to follow through.")}
-  else{S.over=true;S.log.push(["Boss Wang","OK. Goodbye, friend. (He is already on the phone.)"]);S.log.push(["Result","😴 BOSS WANG LEFT FOR A MEETING. The deal is dead. You paid for lunch.","res bad"]);S.log.push(["Real tip","Don't negotiate everything in one sitting. Come back with a clearer spec and one concrete trade (e.g. a paid pilot).","tip"]);return}}
+  else{S.over=true;S.log.push(["Boss Wang","OK. Goodbye, friend. (He is already on the phone.)"]);S.log.push(["Boss Wang","鸡飞蛋打 jī fēi dàn dǎ — chicken flies, eggs break. Next time, bring a sample. (Also a second supplier.)"]);S.log.push(["Result","😴 BOSS WANG LEFT FOR A MEETING. The deal is dead. You paid for lunch.","res bad"]);S.log.push(["Real tip","Don't negotiate everything in one sitting. Come back with a clearer spec and one concrete trade (e.g. a paid pilot).","tip"]);return}}
 
  if(!acted){bump(-3);say(hgTpick(["Hmm hmm. Yes. (He is looking at his phone.)","I send you a voice message. It is 61 seconds. You will understand 12 of them.","Ah! You must meet my cousin. He is in the next building. Also in Foshan. Also in your inbox.","Good question. My cousin's friend knows the answer. We have lunch. You pay.","Maybe. Maybe yes. Maybe 'maybe yes' means 'maybe no'. Tea!","Wah, so complicated. In Chinese there is a saying, but it is too long. Let's eat."]))}
  /* mood decay & ending checks */
- if(S.mood<=0){S.over=true;S.log.push(["Boss Wang","I go to a meeting. (He is already gone. The meeting is hotpot.)"]);S.log.push(["Result","😴 Patience ran out. Boss Wang is 'in a meeting'. You paid for lunch.","res bad"]);S.log.push(["Real tip","Mood and trust are real inputs. Build them with specifics and small paid steps, not with pressure.","tip"]);return}
+ if(S.mood<=0){S.over=true;S.log.push(["Boss Wang","I go to a meeting. (He is already gone. The meeting is hotpot.)"]);S.log.push(["Boss Wang","鸡飞蛋打. Deal fell apart, friend. Tea?"]);S.log.push(["Result","😴 Patience ran out. Boss Wang is 'in a meeting'. You paid for lunch.","res bad"]);S.log.push(["Real tip","Mood and trust are real inputs. Build them with specifics and small paid steps, not with pressure.","tip"]);return}
  if(S.turns>=16&&!S.over){S.over=true;S.log.push(["Boss Wang","It is late! Lunch! We continue another day, friend."]);S.log.push(["Result","🍲 Parked: Boss Wang took you to lunch. No deal, no loss. Come back with a spec and a pilot proposal.","res"]);S.log.push(["Real tip","Long negotiations without a written trade-off sheet go in circles. Write the 5 terms (price, MOQ, lead time, payment, inspection) and tick them off.","tip"]);return}
  S.mood=Math.round(S.mood-1)}
 function hgSign(S){
@@ -249,6 +249,9 @@ const MODX=[
  ["removed post",`"This is totally normal" (it was a fire)`,"Too few banana references"],
  ["removed comment",`"Actually, per IPC-A-610…"`,"Source detected. Facts removed."],
  ["banned",`u/{u} for 24h`,"Said 'should be easy'"],
+ ["banned",`u/{u} for 24h`,"Said 滚蛋 to a raccoon (the raccoon said it first)"],
+ ["flair added",`"完蛋了" on "Firmware v1.0 shipped on Friday"`,"Accurate"],
+ ["approved comment",`"鸡蛋里挑骨头, but fair."`,"The QC raccoon wrote it"],
  ["banned",`u/{u} for 48h`,"Said 'just a small change' on a Friday"],
  ["banned",`u/{u} for 7 days`,"Used the word 'synergy' unironically"],
  ["pinned",`"Lunch is at 11:30. No exceptions."`,"Auntie Mei's ruling"],

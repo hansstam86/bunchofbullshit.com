@@ -189,3 +189,34 @@ body.ktv-on .ktv.calm~*{}
 .hg-in input{flex:1;min-width:0;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
 .mb.bad{background:#e63946;color:#fff;max-width:100%}
 .ml-i{font-size:13px;padding:5px 0;border-top:1px dashed var(--line);line-height:1.35}.ml-i:first-child{border-top:0}
+/* ---- round 7: 蛋 eggs ---- */
+.zh,.eg-h,.eggbox,.zhf b,.eg-gun span{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","WenQuanYi Micro Hei",system-ui,sans-serif}
+abbr.zh{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.zhf{display:inline-block;margin:6px 0}
+.egg-w{position:fixed;z-index:40;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;padding:6px;animation:eggwob 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 3px #0005)}
+.egg-w:hover{transform:scale(1.25)}
+@keyframes eggwob{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(14deg) translateY(-6px)}}
+.egg-s{font-size:11px;opacity:.5;cursor:pointer;margin-left:6px;user-select:none}.egg-s:hover{opacity:1;transform:scale(1.4);display:inline-block}
+.eggov{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px}
+.eggbox{background:var(--card);color:var(--ink);border:3px solid #e8b923;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px;text-align:center;box-shadow:0 10px 40px #0008}
+.eg-egg{font-size:84px;line-height:1.1;animation:eggshake .7s ease-in-out}
+.eggov.cracked .eg-egg{font-size:46px;animation:eggpop .35s ease-out}
+.eg-card{display:none;text-align:left}.eggov.cracked .eg-card{display:block;animation:eggin .4s ease-out}
+.eggov:not(.cracked) .eg-card{display:none}
+.eg-h{font-size:34px;font-weight:800;text-align:center;margin:4px 0 0;line-height:1.25;overflow-wrap:anywhere}
+.eg-h.long{font-size:24px;overflow-wrap:anywhere;word-break:normal}
+.eg-p{text-align:center;font-size:18px;color:var(--mute);margin-bottom:10px;font-style:italic}
+.eg-r{font-size:14px;margin:6px 0;line-height:1.4}.eg-r span{display:inline-block;min-width:92px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.eg-tip{background:#fff3c4;color:#4a3a00;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}
+.eg-t,.eg-prog{font-size:12px;color:var(--mute);margin-top:8px;text-align:center}
+.eg-btn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.eg-bar{height:8px;background:var(--soft);border-radius:4px;margin:8px 0 4px;overflow:hidden}.eg-bar i{display:block;height:100%;background:linear-gradient(90deg,#f4a261,#e8b923)}
+.eg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.eg-c.off{text-align:center;opacity:.6}.eg-c .eg-h{font-size:26px}
+.eg-gun{font-size:22px;margin:4px 0 10px}.eg-gun span{font-weight:800}
+#logo span.flip{display:inline-block;animation:eglogo .6s ease-out}
+body.egg-gold #logo::after{content:" 🥚";filter:sepia(1) saturate(7) hue-rotate(-18deg) brightness(1.15);font-size:.8em}
+@keyframes eggshake{0%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+@keyframes eggpop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+@keyframes eggin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes eglogo{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@media(prefers-reduced-motion:reduce){.egg-w,.eg-egg,.eggov.cracked .eg-egg,.eggov.cracked .eg-card,#logo span.flip{animation:none}}

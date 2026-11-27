@@ -31,7 +31,7 @@ function postCard(p,o){
  el0.innerHTML=`<div class="votes"><button class="up${st===1?" on":""}" aria-label="upvote">▲</button><div class="n">${fmt(p.score+st)}</div><button class="dn${st===-1?" on":""}" aria-label="downvote">▼</button></div>
  <div class="body">${p.bs?`<div class="bsotd-tag">🐂 BULLSHIT OF THE DAY · ${esc(todayKey())}</div>`:""}
  <div class="meta">${p.pinned?"📌 ":""}<a class="sl" href="${ls(p.sub)}">${s.e} r/${p.sub}</a> · Posted by <a href="${lu(p.user)}">u/${esc(uname(p.user))}</a> ${ageStr(p.ageH)} ago <span class="awards">${p.aw}</span>${OWN[p.id]?"":' <span class="stamp gen" title="Made-up satire filler. Real posts by real accounts are marked ✅ real and rank above.">🎲 generated</span>'}</div>
- <h2 class="t">${detail?esc(p.title):`<a href="${lp(p.id)}">${esc(p.title)}</a>`}<span class="flair" style="background:${s.c}">${esc(p.flair)}</span></h2>
+ <h2 class="t">${detail?esc(p.title):`<a href="${lp(p.id)}">${esc(p.title)}</a>`}<span class="flair" style="background:${s.c}"${typeof flairTip!=="undefined"&&flairTip(p.flair)?` title="${esc(flairTip(p.flair))}"`:""}>${esc(p.flair)}</span></h2>
  ${p.body&&(detail||p.body.length<600)?`<div class="txt">${esc(p.body)}</div>`:p.body?`<div class="txt">${esc(p.body.slice(0,300))}…</div>`:""}
  ${p.img?`<div class="img">${p.img}</div>`:""}
  ${p.kind==="poll"?`<div class="poll">${pollHtml(p)}</div>`:""}
@@ -66,6 +66,7 @@ function sideHtml(sub){
   <div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0"><li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li><li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>`;
  if(typeof toolsBox!=="undefined")h+=toolsBox();
  if(typeof canteenBox!=="undefined")h+=canteenBox();
+ if(typeof eggBox!=="undefined")h+=eggBox();
  if(typeof modlogBox!=="undefined")h+=modlogBox();
  h+=`<div class="box"><h3>Top communities</h3><div><ul>${topSubs.map(x=>`<li><a href="${ls(x)}" style="color:inherit;text-decoration:none">${SUBS[x].e} r/${x}</a></li>`).join("")}</ul><p><a href="#/subs">See all ${SUBLIST.length} communities →</a></p></div></div>`;
  h+=`<div class="box"><h3>Moderators</h3><div><ul style="list-style:none;padding:0">${["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"].map(m=>`<li><a href="${lu(m)}">🦝 u/${m}</a></li>`).join("")}</ul><span class="meta">(Two are coats.)</span></div></div>`;
@@ -241,7 +242,7 @@ function viewSearch(q){
 
 function view404(){
  trophy("lost");document.title="404 · bunchofbullshit";
- app.innerHTML=`<div class="pcard" style="text-align:center"><div style="font-size:64px">🦝🔦</div><h1>404 — this page was never in the PRD</h1><p>The page you're looking for was removed by a raccoon, moved by a cat, or never existed. The drawing was never updated.</p><p><a href="#/">Back to the front page</a> · <a href="#/subs">Communities</a> · <a href="#/chat">Complain to a bot</a></p><div class="meta">Error code: ${RND.int(100000,999999)}-B (B for bullshit)</div></div>`;setSide("")}
+ app.innerHTML=`<div class="pcard" style="text-align:center"><div style="font-size:64px">🦝🔦</div><h1>404 — this page was never in the PRD</h1><div class="eg-gun"><span class="zh">滚蛋!</span> <i>gǔndàn</i> — “roll away, egg”. The page rolled away. 🥚💨</div><p>The page you're looking for was removed by a raccoon, moved by a cat, or never existed. The drawing was never updated.</p><p><a href="#/">Back to the front page</a> · <a href="#/subs">Communities</a> · <a href="#/chat">Complain to a bot</a></p><div class="meta">Error code: ${RND.int(100000,999999)}-B (B for bullshit)</div></div>`;setSide("")}
 
 /* ---------- router ---------- */
 function go(path,s){location.hash="#"+path+(s&&s!=="hot"?"?s="+s:"")}
@@ -262,6 +263,7 @@ function route(){
  if(k==="modlog")return viewModlog();
  if(k==="canteen")return viewCanteen();
  if(k==="haggle")return viewHaggle();
+ if(k==="eggs")return viewEggs();
  if(k==="leaderboard")return viewLeader(qs.get("t"));
  if(k==="trophies")return viewTrophies();
  if(k==="chat")return viewChat();

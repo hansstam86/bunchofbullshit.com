@@ -49,10 +49,10 @@ function wordEgg(w){
  if(w.includes("chineseay")){trophy("chineseay");toast("📕 'Chineseay'. Gifted. Unread. Load-bearing.",3500);return "chineseay"}
  if(/birthday|cake|\b30 oct/.test(w)){confetti();trophy("birthday");toast("🎂 Happy birthday, Leon. (If it isn't your birthday: cake anyway. Approval pending.)",3800);return "birthday"}
  return ""}
-(function(){let buf="";const KW=["potassium","banana","erledigt","rogue","chineseay","ktv"];
+(function(){let buf="";const KW=["potassium","banana","erledigt","rogue","chineseay","ktv","chedan","dan"];
  document.addEventListener("keydown",e=>{
   const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
-  if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-12);for(const k of KW)if(buf.endsWith(k)){wordEgg(k);buf="";break}}
+  if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-12);for(const k of KW)if(buf.endsWith(k)){if(k==="dan"){const nw=Date.now();if(nw-(window._danT||0)<9000){break}window._danT=nw}wordEgg(k);buf="";break}}
   /* konami */
   kbuf.push(e.key);kbuf=kbuf.slice(-10);if(kbuf.join(",").toLowerCase()===KONAMI.join(",").toLowerCase()){kbuf=[];konami()}
  })})();
