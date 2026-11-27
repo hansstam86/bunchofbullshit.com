@@ -1,0 +1,11 @@
+{
+  "name": "bunchofbullshit-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bash ../scripts/dev.sh",
+    "test": "npx wrangler d1 execute bunchofbullshit --local --command \"DELETE FROM rate_events\" >/dev/null && node test/run.mjs",
+    "subs": "node ../scripts/gen-subs.mjs"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
