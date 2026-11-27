@@ -18,7 +18,7 @@ const tint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 function viewTools(){
  document.title="Tools · bunchofbullshit";setSide("");
- app.innerHTML=`<div class="crumb"><a href="#/">r/all</a> › 🧰 Tools</div><div class="pcard"><h1>🧰 Tools</h1><div class="meta">Five toys for hardware people. Client-side. Nothing is stored. Everything is wrong.</div></div>`+
+ app.innerHTML=`<div class="crumb"><a href="#/">r/all</a> › 🧰 Tools</div><div class="pcard"><h1>🧰 Tools</h1><div class="meta">${TOOLS.length} toys for hardware people (and their aunties). Client-side. Nothing is stored. Everything is wrong.</div></div>`+
   TOOLS.map(t=>`<a class="pcard toolcard" href="#/tool/${t.id}"><span style="font-size:34px">${t.e}</span><div><b>${esc(t.n)}</b><div class="meta">${esc(t.d)}</div></div></a>`).join("")}
 
 /* ---- 1. Supplier Excuse Generator ---- */
@@ -173,5 +173,5 @@ function viewRoulette(){
 
 function viewTool(id){
  const m={excuse:viewExcuse,leadtime:viewLeadtime,pitch:viewPitch,moq:viewMoq,roulette:viewRoulette};
- if(!m[id])return view404();window.scrollTo(0,0);m[id]()}
+ if(typeof TOOLEXTRA!=="undefined")Object.assign(m,TOOLEXTRA);if(!m[id])return view404();window.scrollTo(0,0);m[id]()}
 function toolsBox(){return `<div class="box"><h3 style="background:#2a9d8f">🧰 Tools</h3><div><ul style="list-style:none;padding:0">${TOOLS.map(t=>`<li><a href="#/tool/${t.id}" style="color:inherit;text-decoration:none">${t.e} ${esc(t.n)}</a></li>`).join("")}</ul></div></div>`}

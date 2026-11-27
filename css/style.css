@@ -140,3 +140,21 @@ main{transition:transform 1.2s}.rot15 main{transform:rotate(15deg)}
 .tool-sum{display:flex;flex-direction:column;gap:2px;background:var(--soft);padding:8px 12px;border-radius:8px;margin:8px 0}
 #rtab td,#rtab th{padding:5px 8px;text-align:left}#rtab tr.gone td{text-decoration:line-through;color:var(--mute)}#rtab tr.hl td{background:#ffe08a;color:#1c1c1c;font-weight:700}
 @media(max-width:600px){.tool-form{grid-template-columns:1fr}.tool-num{font-size:34px}}
+/* round 5: uncles & aunties */
+.af-out{white-space:normal}.af-who{font-weight:800;color:var(--brand);margin-bottom:6px}
+.af-line{display:flex;gap:10px;padding:7px 0;border-top:1px dashed var(--line);line-height:1.45}.af-line>span{font-size:20px;flex:0 0 28px}
+.af-line.tip{background:var(--soft);border-radius:6px;padding:7px 8px;border-top:0;margin-top:4px}
+.fw-wrap{max-width:460px;margin:12px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#ece5dd}
+html[data-theme=dark] .fw-wrap{background:#0b141a}
+.fw-top{background:#075e54;color:#fff;font-weight:700;padding:9px 12px;font-size:14px}
+.fw-bubble{background:#dcf8c6;color:#1c1c1c;margin:12px;padding:10px 12px;border-radius:4px 12px 12px 12px;white-space:pre-wrap;line-height:1.4;font-size:15px;box-shadow:0 1px 1px #0003;word-break:break-word}
+html[data-theme=dark] .fw-bubble{background:#005c4b;color:#e8e8ea}
+.fw-bubble.pop{animation:fwpop .35s ease}@keyframes fwpop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.fw-meta{font-size:12px;color:var(--mute);padding:0 12px 10px}
+.mb.tip{background:#fff3c4;color:#1c1c1c}.mb.res{background:#2a9d8f;color:#fff;max-width:100%}
+.auntie-pop{position:fixed;left:16px;bottom:16px;z-index:17;width:min(330px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:2px solid var(--brand);border-radius:14px;padding:12px 14px 12px;box-shadow:0 8px 28px #0005;transform:translateY(30px);opacity:0;transition:.3s}
+.auntie-pop.show{transform:none;opacity:1}
+.ap-x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}
+.ap-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ap-e{font-size:28px}
+.ap-t{font-size:14.5px;line-height:1.45;margin-bottom:10px}.ap-b{display:flex;gap:8px;flex-wrap:wrap}.ap-b .btn{padding:6px 12px;font-size:13px}
+@media(max-width:600px){.auntie-pop{left:8px;right:8px;width:auto;bottom:8px}}
