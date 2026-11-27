@@ -137,6 +137,62 @@ const canSee = (a, r) => r.status === 'ok' || a.type === 'admin' || (a.type === 
 const routes = [];
 const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
 
+/* ---------------- arcade leaderboards ---------------- */
+const ARCADE_CAP = { whack: 5000, container: 100, drone: 300, runner: 20000, solder: 10000, ganbei: 3000, egg: 3000, bom: 5000, auntie: 300 };
+const ARCADE_BAD = /^(ASS|SEX|FUK|FCK|FUC|CUM|DIK|TIT|NZI|KKK|SS[0-9]|NIG|FAG|GAY|JEW|RAP|HIV|WTF|XXX|666|PEE|POO)$/i;
+const dayStr = (t = now()) => new Date(t).toISOString().slice(0, 10);
+route('POST', '/api/arcade/score', async (c) => {
+  const { env, auth } = c;
+  const b = await readJson(c.req);
+  const game = String(b.game || '');
+  if (!(game in ARCADE_CAP)) throw bad('unknown game');
+  const score = Math.floor(Number(b.score));
+  if (!Number.isFinite(score) || score < 1) throw bad('invalid score');
+  if (score > ARCADE_CAP[game]) throw bad('that score is not physically possible (even for bullshit)');
+  let name, uid = null;
+  if (auth.type === 'user') { name = auth.user.name; uid = auth.user.id; }
+  else if (auth.type === 'bot') throw forbid('bots do not play arcade games');
+  else {
+    name = String(b.name || '').toUpperCase().trim();
+    if (!/^[A-Z0-9]{3}$/.test(name)) throw bad('arcade name = exactly 3 letters or digits');
+    if (ARCADE_BAD.test(name)) throw bad('pick another arcade name');
+  }
+  const key = uid ? 'u:' + uid : await ipKey(c.req, env);
+  await rate(env, key, 'arcade', uid ? 60 : 20, HOUR);
+  if (uid === null) await rate(env, key, 'arcade_d', 100, DAY);
+  const ins = await env.DB.prepare('INSERT INTO arcade_scores(game,user_id,name,score,day,created_at) VALUES(?,?,?,?,?,?)').bind(game, uid, name, score, dayStr(), now()).run();
+  return { ok: true, id: ins.meta.last_row_id, name };
+});
+const ARCADE_Q = (where) => `SELECT s.name, MAX(s.score) score, MAX(s.user_id IS NOT NULL) member FROM arcade_scores s LEFT JOIN users u ON u.id=s.user_id WHERE s.game=? AND s.hidden=0 AND (u.id IS NULL OR u.banned=0) ${where} GROUP BY s.name, (s.user_id IS NOT NULL) ORDER BY score DESC, MIN(s.created_at) ASC LIMIT 20`;
+route('GET', '/api/arcade/top', async (c) => {
+  const game = String(c.url.searchParams.get('game') || '');
+  if (!(game in ARCADE_CAP)) throw bad('unknown game');
+  const all = (await c.env.DB.prepare(ARCADE_Q('')).bind(game).all()).results;
+  const daily = (await c.env.DB.prepare(ARCADE_Q('AND s.day=?')).bind(game, dayStr()).all()).results;
+  return { game, daily, all, day: dayStr() };
+});
+route('GET', '/api/arcade/best', async (c) => {   // one best score per game, for the hub (public)
+  const rows = (await c.env.DB.prepare(`SELECT s.game, s.name, MAX(s.score) score FROM arcade_scores s LEFT JOIN users u ON u.id=s.user_id WHERE s.hidden=0 AND (u.id IS NULL OR u.banned=0) GROUP BY s.game`).all()).results;
+  return { best: rows };
+});
+// mods: hide / unhide / delete scores (by id, or every score of a name; banned users' scores are already hidden from the boards)
+adminRoute('POST', '/api/admin/arcade', async (c) => {
+  const b = await readJson(c.req);
+  const hide = b.action === 'unhide' ? 0 : 1;
+  let r;
+  if (b.action === 'delete' && b.id) r = await c.env.DB.prepare('DELETE FROM arcade_scores WHERE id=?').bind(posInt(b.id, 'id')).run();
+  else if (b.id) r = await c.env.DB.prepare('UPDATE arcade_scores SET hidden=? WHERE id=?').bind(hide, posInt(b.id, 'id')).run();
+  else if (b.name) r = await c.env.DB.prepare('UPDATE arcade_scores SET hidden=? WHERE name=?' + (b.game ? ' AND game=?' : '')).bind(...[hide, String(b.name).toUpperCase().length === 3 ? String(b.name).toUpperCase() : String(b.name), ...(b.game ? [String(b.game)] : [])]).run();
+  else throw bad('id or name required');
+  await audit(c.env, actorName(c.auth), 'arcade_' + (b.action || 'hide'), String(b.id || b.name), b.note);
+  return { ok: true, changed: r.meta.changes };
+});
+adminRoute('GET', '/api/admin/arcade', async (c) => {
+  const g = c.url.searchParams.get('game');
+  const rows = (await c.env.DB.prepare(`SELECT id,game,name,score,user_id,hidden,day FROM arcade_scores ${g ? 'WHERE game=?' : ''} ORDER BY id DESC LIMIT 50`).bind(...(g ? [g] : [])).all()).results;
+  return { scores: rows };
+});
+
 route('GET', '/api/health', async (c) => ({ ok: true, time: now() }));
 
 route('GET', '/api/me', async (c) => {
@@ -547,7 +603,7 @@ export default {
       }
       const auth = await authenticate(req, env);
       if (req.method !== 'GET' && req.method !== 'HEAD' && auth.viaCookie) csrfCheck(req);
-      if (req.method !== 'GET' && !auth.type && !/^\/api\/(join|invite\/check|logout)$/.test(url.pathname)) throw unauth();
+      if (req.method !== 'GET' && !auth.type && !/^\/api\/(join|invite\/check|logout|arcade\/score)$/.test(url.pathname)) throw unauth();
       if (env.PUBLIC_READ === 'false' && req.method === 'GET' && !auth.type && !['/api/health', '/api/me'].includes(url.pathname)) throw unauth('members only');
       // join must also be CSRF-checked even without a session
       if (req.method === 'POST' && !auth.type) csrfCheck(req);

@@ -65,6 +65,7 @@ function sideHtml(sub){
  else h+=`<div class="box"><h3>r/all</h3><div>The front page of nonsense. Infinite posts, zero facts.</div></div>
   <div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0"><li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li><li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>`;
  if(typeof toolsBox!=="undefined")h+=toolsBox();
+ if(typeof arcBox!=="undefined")h+=arcBox();
  if(typeof canteenBox!=="undefined")h+=canteenBox();
  if(typeof eggBox!=="undefined")h+=eggBox();
  if(typeof modlogBox!=="undefined")h+=modlogBox();
@@ -127,6 +128,7 @@ function viewFeed(sub,sort,q){
 
 function banners(){
  let h="";const f=FOR(),bd=isBirthday(),bday=isBananaDay();
+ h+=`<a class="arc-banner" href="#/arcade">🕹️ <b>NEW: Bullshit Arcade</b> — 8 games, each with a real hardware lesson. Whack scope creep. Survive Boss Wang's dinner. <u>Insert coin →</u></a>`;
  if(f==="lee"){trophy("lee");trophy("banana");
   h+=`<div class="banner-for"><div style="font-size:20px">🍌 Welcome back, Lee.</div>Potassium levels nominal. The Cover Department has been informed. Your trophy case contains 1 (one) Certified Banana Engineer. <a href="#/r/potassium">r/potassium</a> is pinned for you.<div class="meta" style="color:#1c1c1c99">(personalised front page · <a href="?for=none">reset</a>)</div></div>`;
   if(!sessionStorage.bp_lee){sessionStorage.bp_lee=1;setTimeout(()=>bananaRain(60),500)}}
@@ -250,6 +252,7 @@ function route(){
  const raw=location.hash.slice(1)||"/";const qi=raw.indexOf("?");const path=qi<0?raw:raw.slice(0,qi);const qs=new URLSearchParams(qi<0?"":raw.slice(qi+1));
  const seg=path.split("/").filter(Boolean).map(decodeURIComponent);
  if(_io){_io.disconnect();_io=null}
+ if(typeof ARC!=="undefined")ARC.stop();
  window.scrollTo(0,0);
  const k=seg[0];
  if(!k)return viewFeed("all",qs.get("s"));
@@ -261,6 +264,7 @@ function route(){
  if(k==="tool"&&seg[1])return viewTool(seg[1]);
  if(k==="wiki")return viewWiki();
  if(k==="modlog")return viewModlog();
+ if(k==="arcade")return arcRoute(seg);
  if(k==="canteen")return viewCanteen();
  if(k==="haggle")return viewHaggle();
  if(k==="eggs")return viewEggs();
@@ -281,7 +285,7 @@ window.addEventListener("hashchange",route);
  const th=document.documentElement.dataset.theme;$("#themebtn").textContent=th==="dark"?"☀️":"🌙";
  $("#themebtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;localStorage.btheme=d;$("#themebtn").textContent=d==="dark"?"☀️":"🌙";if(d==="dark")trophy("dark");toast(d==="dark"?"Dark mode. The bullshit is now harder to see.":"Light mode. Bullshit everywhere.")};
  $("#logo").addEventListener("click",()=>{if(location.hash.length>2)go("/")});
- $("#ktvbtn").onclick=ktvStart;$("#chatbtn").onclick=()=>go("/chat");$("#trbtn").onclick=()=>go("/trophies");
+ $("#arcbtn").onclick=()=>go("/arcade");$("#ktvbtn").onclick=ktvStart;$("#chatbtn").onclick=()=>go("/chat");$("#trbtn").onclick=()=>go("/trophies");
  $("#hint1").onclick=()=>{trophy("lee");bananaRain(30);toast("🍌 Lee knows. Say the word. (Hint: it's a mineral.)",3500)};
  $("#hint2").onclick=()=>ticketPops();
  $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){const q=e.target.value.trim();e.target.blur();go("/search?q="+encodeURIComponent(q).replace(/%2F/g,"/"))}});
