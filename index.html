@@ -1,191 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>bunchofbullshit — the front page of nonsense</title>
-<meta name="description" content="A forum where every post is bullshit and every comment is worse.">
+<meta name="description" content="A forum where every post is bullshit and every comment is worse. 36 communities, infinite posts, zero facts.">
+<meta property="og:title" content="bunchofbullshit — the front page of nonsense">
+<meta property="og:description" content="Every post is bullshit. Every comment is worse. Raccoons moderate.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐂</text></svg>">
-<style>
-:root{--bg:#dae0e6;--card:#fff;--ink:#1c1c1c;--mute:#787c7e;--brand:#ff4500;--line:#edeff1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px}
-.logo{font-weight:800;font-size:20px;display:flex;gap:6px;align-items:center;cursor:pointer}.logo b{color:var(--brand)}
-.search{flex:1;max-width:560px;background:#f6f7f8;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font:inherit}
-.btn{border:0;border-radius:20px;padding:7px 14px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
-.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
-.karma{color:var(--mute);font-size:12px;white-space:nowrap}
-main{max-width:1000px;margin:18px auto;display:grid;grid-template-columns:1fr 310px;gap:20px;padding:0 12px}
-@media(max-width:860px){main{grid-template-columns:1fr}aside{display:none}.karma{display:none}}
-.tabs{background:#fff;border-radius:6px;padding:10px;margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
-.tab{padding:6px 12px;border-radius:20px;cursor:pointer;color:var(--mute);font-weight:700}.tab.on{background:#f6f7f8;color:var(--ink)}
-.post{background:var(--card);border:1px solid #ccc;border-radius:6px;margin-bottom:10px;display:flex;overflow:hidden}
-.post:hover{border-color:#898989}
-.votes{background:#f8f9fa;width:44px;padding:8px 2px;text-align:center;font-weight:700;font-size:12px;flex:none}
-.votes button{background:none;border:0;cursor:pointer;font-size:18px;color:#878a8c;display:block;margin:0 auto}
-.votes button.up.on{color:var(--brand)}.votes button.dn.on{color:#7193ff}
-.body{padding:8px 10px;flex:1;min-width:0}
-.meta{font-size:12px;color:var(--mute)}.meta b{color:var(--ink)}
-h2{font-size:18px;margin:4px 0 6px;font-weight:600;cursor:pointer}
-.flair{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700;vertical-align:middle}
-.txt{white-space:pre-wrap}
-.img{font-size:64px;text-align:center;background:#f6f7f8;border-radius:4px;padding:18px;margin:6px 0;cursor:pointer;user-select:none}
-.acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.acts span{color:var(--mute);font-weight:700;font-size:12px;padding:5px 7px;border-radius:3px;cursor:pointer}.acts span:hover{background:#f2f2f2}
-.awards{font-size:13px;margin-left:4px}
-.comments{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
-.c{border-left:2px solid var(--line);padding:4px 0 4px 10px;margin:6px 0}.c .c{margin-left:4px}
-.c .who{font-size:12px;color:var(--mute)}.c .who b{color:var(--ink)}
-aside .box{background:#fff;border:1px solid #ccc;border-radius:6px;margin-bottom:14px;overflow:hidden}
-aside .box h3{margin:0;padding:10px 12px;background:var(--brand);color:#fff;font-size:14px}
-aside .box div{padding:10px 12px}aside li{margin:4px 0;cursor:pointer}aside ul{padding-left:18px;margin:0}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c1c1c;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:.3s;z-index:9;max-width:90vw}
-.toast.show{opacity:1}
-.ticker{background:#1c1c1c;color:#ffd635;font-size:12px;white-space:nowrap;overflow:hidden}
-.ticker span{display:inline-block;padding:4px 0;animation:tk 60s linear infinite}@keyframes tk{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:8}
-.modal.show{display:flex}.modal .in{background:#fff;border-radius:8px;padding:18px;width:min(520px,92vw)}
-.modal input,.modal textarea{width:100%;font:inherit;padding:8px;margin:6px 0;border:1px solid #ccc;border-radius:4px}
-#more{text-align:center;color:var(--mute);padding:20px}
-</style></head><body>
+<link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.btheme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
 <div class="ticker"><span id="ticker"></span></div>
-<header><div class="logo" onclick="go('all')">🐂 <span>bunchof<b>bullshit</b></span></div>
-<input class="search" id="q" placeholder="Search bullshit (results not guaranteed to exist)">
-<span class="karma" id="karma"></span>
-<button class="btn" onclick="openPost()">+ Post</button></header>
-<main><section>
-<div class="tabs" id="tabs"></div>
-<div id="feed"></div><div id="more">loading more bullshit…</div>
-</section>
-<aside>
-<div class="box"><h3 id="subtitle">r/all</h3><div id="about"></div></div>
-<div class="box"><h3>Top communities</h3><div><ul id="subs"></ul></div></div>
-<div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0">
-<li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li>
-<li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>
-<div class="box"><h3>Disclaimer</h3><div style="color:var(--mute);font-size:12px">Everything on this site is made up, generated, satirical and wrong. Any resemblance to real people, companies or useful information is a coincidence and we apologise.</div></div>
-</aside></main>
+<header>
+ <div class="logo" id="logo">🐂 <span>bunchof<b>bullshit</b></span></div>
+ <input class="search" id="q" placeholder="Search bullshit (results not guaranteed to exist)" enterkeyhint="search" autocomplete="off">
+ <span class="karma" id="karma"></span>
+ <button class="ibtn" id="chatbtn" title="Chat with the bots">💬</button>
+ <button class="ibtn" id="trbtn" title="Trophies">🏆</button>
+ <button class="ibtn" id="themebtn" title="Dark mode">🌙</button>
+ <button class="btn" id="postbtn">+ Post</button>
+</header>
+<main><section id="app"></section>
+<aside id="side"></aside></main>
+<footer>
+ <a href="#/subs">Communities</a> · <a href="#/wiki">Wiki</a> · <a href="#/modlog">Mod log</a> · <a href="#/leaderboard">Leaderboard</a> · <a href="#/trophies">Trophies</a> · <a href="#/chat">Chat</a><br>
+ Everything on this site is made up, generated, satirical and wrong. No real people, no real companies, no useful information.<br>
+ <span class="hint" id="hint1" title="say the word">🍌 Lee knows</span> · <span class="hint" id="hint2" title="ask the agent">🤖 Rogue is watching</span>
+</footer>
 <div class="modal" id="modal"><div class="in"><b>Create a post</b>
-<input id="pt" placeholder="Title (lies preferred)"><textarea id="pb" rows="4" placeholder="Body"></textarea>
-<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closePost()">Cancel</button><button class="btn" onclick="submitPost()">Post</button></div>
+<select id="ps"></select>
+<input id="pt" placeholder="Title (lies preferred)" maxlength="200"><textarea id="pb" rows="4" placeholder="Body"></textarea>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="pcancel">Cancel</button><button class="btn" id="psubmit">Post</button></div>
 <div class="meta">Posts are stored in your own browser only. Nobody will ever see them. Just like real life.</div></div></div>
-<div class="toast" id="toast"></div>
-<script>
-const R=a=>a[Math.floor(Math.random()*a.length)], N=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-let seed=Date.now()%2147483647; // fine, it's bullshit
-const SUBS={
- bananaengineering:{c:"#ffd635",d:"Mechanical, electrical and potassium engineering. Peel-based solutions only."},
- confidentlywrong:{c:"#ff585b",d:"Experts in everything, qualified in nothing."},
- shenzhenspeedrun:{c:"#0dd3bb",d:"Idea to mass production before your coffee gets cold."},
- prdsnobodyread:{c:"#7193ff",d:"Product requirements documents that were written, approved and never opened again."},
- factorycats:{c:"#ff8717",d:"Cats who outrank the plant manager."},
- lifehacksthatarecrimes:{c:"#94e044",d:"Shortcuts. Questionable ones."},
- showerthoughts_but_wet:{c:"#24a0ed",d:"Thoughts you had in the shower that should have stayed there."},
- askanengineer:{c:"#46d160",d:"Ask anything. The answer is 'it depends'."},
- unpopularopinions:{c:"#ea0027",d:"Opinions so unpopular even we disagree."},
- dataisugly:{c:"#a06a42",d:"Pie charts with 14 slices, all labelled 'other'."},
- conspiracy_lite:{c:"#9b59b6",d:"Low-stakes conspiracies. Birds are fine. Probably."},
- tifu:{c:"#ff66ac",d:"Today I f***ed up. Again. In the factory."}
-};
-const S=Object.keys(SUBS);
-const USERS=["torque_wrench_tina","ESD_strap_enjoyer","golden_sample_gary","MOQ_of_one","solder_bridge_troll","certified_by_vibes","the_real_PVT","notified_body_odor","DFM_or_die","capacitor_whisperer","yield_is_a_feeling","raccoon_mod_3","banana_for_scale","gerber_baby","FlyingFirmware","tooling_tom","overmold_olga","lead_time_larry","pallet_jack_sparrow","throwaway_ifu_92","IP67_in_spirit","QA_said_no","wifi_is_a_vibe","drop_test_daniel"];
-const NOUN=["banana","injection mould","PCB","cardboard box","forklift","golden sample","PRD","smart toaster","USB-C cable","capacitor","pallet","QA manager","factory cat","LiPo battery","3D printer","standup meeting","Gantt chart","spreadsheet","prototype","rubber duck","torque driver","ESD mat","Bluetooth speaker","blockchain fridge","toaster","drone","lunch box","purchase order"];
-const ADJ=["sentient","overengineered","haunted","IP68-rated","artisanal","quantum","certified","emotionally unavailable","AI-powered","gluten-free","Bluetooth-enabled","recyclable-ish","military-grade","handcrafted","load-bearing","decentralised","pre-certified (in 2019)","slightly damp","venture-backed","unbreakable (pending)"];
-const VERB=["fell in love with","replaced","outsourced","sued","drop-tested","certified","ate","unionised","promoted","firmware-updated","DFM-reviewed","reverse-engineered","laminated","tokenised","sent to Shenzhen","scheduled a meeting with"];
-const PERS=["my boss","my cofounder","our investor","the intern","a guy on Huaqiangbei","my mom","the factory dog","our only customer","the notified body","my cat","a LinkedIn influencer","the night shift","my dentist","the CEO's nephew"];
-const TITLES=[
- ()=>`TIL a ${R(ADJ)} ${R(NOUN)} can legally be a board member in 4 countries`,
- ()=>`My ${R(NOUN)} just ${R(VERB)} ${R(PERS)}. AMA`,
- ()=>`AITA for ${R(VERB).replace(/ed$|d$/,"ing")} ${R(PERS)} with a ${R(ADJ)} ${R(NOUN)}?`,
- ()=>`Unpopular opinion: every ${R(NOUN)} should be ${R(ADJ)}`,
- ()=>`PSA: never let ${R(PERS)} near the ${R(NOUN)}`,
- ()=>`We shipped ${N(2,900)}k ${R(ADJ)} ${R(NOUN)}s and only ${N(1,99)}% caught fire`,
- ()=>`[Serious] How do I tell ${R(PERS)} the ${R(NOUN)} was a banana all along?`,
- ()=>`Our MOQ is ${N(1,10)} million. Customer wants ${N(1,3)}. Advice?`,
- ()=>`Is it normal for a ${R(NOUN)} to hum the national anthem during reflow?`,
- ()=>`TIFU by putting a ${R(NOUN)} in the PRD instead of the actual product`,
- ()=>`Breaking: ${R(PERS)} discovers ${R(NOUN)} was ${R(ADJ)} the whole time`,
- ()=>`ELI5: why does every ${R(NOUN)} cost $0.40 until I order it`,
- ()=>`Shower thought: a ${R(NOUN)} is just a ${R(NOUN)} that believed in itself`,
- ()=>`Rate my ${R(ADJ)} ${R(NOUN)} (be honest, my investors are watching)`,
- ()=>`Day ${N(2,400)} of asking the factory for the updated drawing`,
- ()=>`Finally passed drop test. Product didn't survive, but the box looks great`,
- ()=>`My ${R(NOUN)} has more certifications than me. Should I be worried?`,
- ()=>`Hot take: the real product was the ${R(NOUN)}s we made along the way`
-];
-const BODY=[
- ()=>`So basically ${R(PERS)} walked in, looked at the ${R(NOUN)}, said "make it pop" and left. That was ${N(3,19)} months ago. We are still making it pop.`,
- ()=>`Edit: wow this blew up. Edit 2: so did the ${R(NOUN)}. Edit 3: fire department says hi.`,
- ()=>`Not sure if this is the right sub but the ${R(NOUN)} told me to post here.`,
- ()=>`Background: ${N(20,40)} years in hardware. Currently: crying in a ${R(ADJ)} warehouse.`,
- ()=>`TL;DR at the bottom. There is no bottom.`,
- ()=>`The quote said ${N(14,60)} days. It has been ${N(90,400)} days. The quote now says ${N(14,60)} days.`,
- ()=>``, ()=>``
-];
-const EMOJI=["🍌","📦","🔥","🐈","🦝","🔋","🧯","🤖","🦆","🏭","🧀","📉","🛸","🪤","🫠","🐂"];
-const COMMENTS=[
- ()=>`This is the worst thing I've read today and I work in procurement.`,
- ()=>`Source?`, ()=>`Source: trust me, I'm a ${R(NOUN)}.`,
- ()=>`Have you tried turning the ${R(NOUN)} off and on again?`,
- ()=>`Not to be that guy but technically a ${R(NOUN)} is a ${R(NOUN)}.`,
- ()=>`Underrated comment ↓`,
- ()=>`I'm ${R(PERS)} and I approve this message.`,
- ()=>`Came here to say this. Leaving to say it somewhere else.`,
- ()=>`My uncle works at a ${R(NOUN)} factory and he says this is ${R(["true","false","a banana","classified"])}.`,
- ()=>`Every day we stray further from the PRD.`,
- ()=>`The ${R(NOUN)} is load-bearing. Do not remove the ${R(NOUN)}.`,
- ()=>`Real answer: add a capacitor. Fake answer: add two.`,
- ()=>`This but unironically.`,
- ()=>`I showed this to ${R(PERS)} and now we're not speaking.`,
- ()=>`Bold of you to assume the drawing was ever updated.`,
- ()=>`Mods? MODS?? (the raccoons are asleep)`,
- ()=>`Banana for scale 🍌`,
- ()=>`Ah yes, the classic ${R(ADJ)} ${R(NOUN)} problem.`,
- ()=>`Wrong sub, try r/${R(S)}`,
- ()=>`This post has the same energy as a ${R(ADJ)} ${R(NOUN)}.`
-];
-const AWARDS=["🏅","🥇","🍌","🧯","💩","🦝","🫡","🏆"];
-const TICK=["BREAKING: banana prices up 400% after engineers discover it is load-bearing","Factory cat promoted to VP Quality","Notified body certifies vibes as EN 1337 compliant","Scientists confirm: the drawing was never updated","Local PRD read for first time since 2019, author 'shocked'","MOQ lowered to 1 after supplier sees this website","Raccoon moderators demand dental plan","Lead time now measured in moon phases"];
-document.getElementById("ticker").textContent=TICK.map(t=>"🐂 "+t).join("     ·     ");
-let cur="all", sort="hot", karma=+localStorage.bkarma||N(1,99);
-const own=JSON.parse(localStorage.bposts||"[]");
-const karmaEl=document.getElementById("karma");const setK=()=>karmaEl.textContent=`🐂 ${karma.toLocaleString()} bullshit karma`;setK();
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
-function ago(){return R([`${N(1,59)} min`,`${N(1,23)} hours`,`${N(1,9)} days`,`${N(2,11)} years`,"just now","in the future"])}
-function cTree(d){let h="";for(let i=0;i<N(1,d?2:4);i++){h+=`<div class="c"><div class="who"><b>${R(USERS)}</b> · ${N(-20,9999)} points · ${ago()}</div><div>${R(COMMENTS)()}</div>${d<2&&Math.random()<.5?cTree(d+1):""}</div>`}return h}
-function mkPost(p){
- p=p||{sub:cur==="all"?R(S):cur,t:R(TITLES)(),b:R(BODY)(),u:R(USERS),v:N(-50,48000),c:N(0,4200),img:Math.random()<.35?R(EMOJI):null,aw:Math.random()<.4?Array.from({length:N(1,4)},()=>R(AWARDS)).join(""):""};
- const el=document.createElement("div");el.className="post";const s=SUBS[p.sub]||{c:"#ccc"};
- el.innerHTML=`<div class="votes"><button class="up">▲</button><div class="n">${fmt(p.v)}</div><button class="dn">▼</button></div>
- <div class="body"><div class="meta"><b style="cursor:pointer" class="sublink">r/${p.sub}</b> · Posted by u/${p.u} ${ago()} ago <span class="awards">${p.aw}</span></div>
- <h2>${esc(p.t)}<span class="flair" style="background:${s.c}">${R(["Bullshit","Verified Bullshit","100% Fake","Discussion","Mildly Cursed","Peer-reviewed (by a cat)","OC"])}</span></h2>
- ${p.b?`<div class="txt">${esc(p.b)}</div>`:""}${p.img?`<div class="img">${p.img}</div>`:""}
- <div class="acts"><span class="cm">💬 ${fmt(p.c)} comments</span><span class="aw">🎁 Award</span><span class="sh">↗ Share</span><span class="sv">🔖 Save</span><span class="rp">🚩 Report</span></div>
- <div class="comments" hidden></div></div>`;
- const n=el.querySelector(".n");let v=p.v,st=0;
- const vote=d=>{st=st===d?0:d;n.textContent=fmt(v+st);el.querySelector(".up").classList.toggle("on",st===1);el.querySelector(".dn").classList.toggle("on",st===-1);
-  if(st){karma+=d*N(1,300);localStorage.bkarma=karma;setK();toast(R(d>0?["Upvoted. The bullshit grows stronger.","Your upvote was converted into 0.3 bananas.","Upvote received. Nobody cares, but thanks."]:["Downvoted. The post is now sad.","Downvote forwarded to the raccoons.","Bold move. The post has been informed."]))}};
- el.querySelector(".up").onclick=()=>vote(1);el.querySelector(".dn").onclick=()=>vote(-1);
- const cm=el.querySelector(".comments");const open=()=>{if(!cm.innerHTML)cm.innerHTML=cTree(0);cm.hidden=!cm.hidden};
- el.querySelector(".cm").onclick=open;el.querySelector("h2").onclick=open;
- el.querySelector(".sublink").onclick=()=>go(p.sub);
- el.querySelector(".aw").onclick=()=>{const a=el.querySelector(".awards");a.textContent+=R(AWARDS);toast("You gave an award. It cost you nothing and means even less.")};
- el.querySelector(".sh").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.origin+"/?bs="+encodeURIComponent(p.t));toast("Link copied. Spread the bullshit responsibly.")};
- el.querySelector(".sv").onclick=()=>toast("Saved to a folder you will never open, like your PRD.");
- el.querySelector(".rp").onclick=()=>toast(R(["Reported for being too accurate.","Report filed under 'Not my problem'.","A raccoon has been dispatched."]));
- const img=el.querySelector(".img");if(img)img.onclick=()=>{img.textContent=R(EMOJI);toast("Image refreshed. It's still bullshit.")};
- return el}
-function fmt(v){return Math.abs(v)>=1000?(v/1000).toFixed(1)+"k":v}
-function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c])}
-const feed=document.getElementById("feed");
-function load(n){for(let i=0;i<n;i++)feed.appendChild(mkPost())}
-function go(sub){cur=sub;feed.innerHTML="";document.getElementById("subtitle").textContent=sub==="all"?"r/all":"r/"+sub;
- document.getElementById("about").textContent=sub==="all"?"The front page of nonsense. Infinite posts, zero facts.":SUBS[sub].d+` · ${N(2,900)}k members · ${N(1,9)}k online (all bots)`;
- own.filter(p=>sub==="all"||p.sub===sub).forEach(p=>feed.appendChild(mkPost(p)));load(12);scrollTo(0,0)}
-document.getElementById("subs").innerHTML=S.map(s=>`<li onclick="go('${s}')">r/${s}</li>`).join("");
-document.getElementById("tabs").innerHTML=["🔥 Hot","✨ New","📈 Top","🌀 Controversial","🍌 Bananas","🦝 Raccoon picks"].map((t,i)=>`<span class="tab${i?"":" on"}" data-i="${i}">${t}</span>`).join("");
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");go(t.dataset.i==4?"bananaengineering":cur);toast("Sorted by "+t.textContent.slice(2)+". Order is meaningless.")});
-new IntersectionObserver(e=>{if(e[0].isIntersecting)load(8)}).observe(document.getElementById("more"));
-document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){const q=e.target.value.trim();feed.innerHTML="";
- for(let i=0;i<10;i++){const p=mkPost({sub:R(S),t:R([`Is "${q}" bullshit? (yes)`,`${q} ruined my product launch`,`TIL ${q} is load-bearing`,`AITA for bringing ${q} to the factory?`,`Unpopular opinion: ${q} should be banned`,`My ${q} achieved sentience`]),b:"",u:R(USERS),v:N(1,9000),c:N(1,800),img:null,aw:""});feed.appendChild(p)}toast(`Found ${N(3,9)} million results for "${q}". All bullshit.`)}});
-function openPost(){document.getElementById("modal").classList.add("show")}function closePost(){document.getElementById("modal").classList.remove("show")}
-function submitPost(){const t=document.getElementById("pt").value.trim();if(!t)return toast("Even bullshit needs a title.");
- const p={sub:cur==="all"?R(S):cur,t,b:document.getElementById("pb").value,u:"you",v:1,c:0,img:null,aw:""};own.unshift(p);localStorage.bposts=JSON.stringify(own.slice(0,50));closePost();feed.prepend(mkPost(p));karma+=1;localStorage.bkarma=karma;setK();toast("Posted. Only you can see it. Like a diary, but dumber.")}
-const qs=new URLSearchParams(location.search).get("bs");go("all");if(qs)feed.prepend(mkPost({sub:R(S),t:qs,b:"(someone shared this with you. we're sorry.)",u:R(USERS),v:N(100,9000),c:N(1,900),img:"🐂",aw:"🏆"}));
-</script></body></html>
+<div class="toast" id="toast"></div><div class="trophy-toast" id="ttoast"></div>
+<script src="js/data.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/eggs.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
