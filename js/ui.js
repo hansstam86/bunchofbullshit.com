@@ -64,6 +64,7 @@ function sideHtml(sub){
   h+=`<div class="box"><h3>r/${sub} rules</h3><div><ol style="padding-left:18px;margin:0">${s.rules.map(r=>`<li>${esc(r.replace(/\{noun\}/g,"banana"))}</li>`).join("")}</ol></div></div>`}
  else h+=`<div class="box"><h3>r/all</h3><div>The front page of nonsense. Infinite posts, zero facts.</div></div>
   <div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0"><li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li><li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>`;
+ if(typeof toolsBox!=="undefined")h+=toolsBox();
  h+=`<div class="box"><h3>Top communities</h3><div><ul>${topSubs.map(x=>`<li><a href="${ls(x)}" style="color:inherit;text-decoration:none">${SUBS[x].e} r/${x}</a></li>`).join("")}</ul><p><a href="#/subs">See all ${SUBLIST.length} communities →</a></p></div></div>`;
  h+=`<div class="box"><h3>Moderators</h3><div><ul style="list-style:none;padding:0">${["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"].map(m=>`<li><a href="${lu(m)}">🦝 u/${m}</a></li>`).join("")}</ul><span class="meta">(Two are coats.)</span></div></div>`;
  const a=RNG("sidead|"+todayKey()+sub).pick(ADS);
@@ -110,8 +111,9 @@ function viewFeed(sub,sort,q){
  const feed=$("#feed");BOB.loadFeed(sub,sort,$("#realfeed"));
  /* pinned / own / bsotd */
  if(sub==="all"&&sort==="hot"){const id=bsotdId();const bp=genPost(id);feed.appendChild(postCard(bp));stat("bsotd");const f=FOR();
-  (f==="lee"?SPECIAL_LEE:f==="leon"?SPECIAL_LEON:[]).forEach(id=>feed.appendChild(postCard(genPost(id))))}
- if(s&&(s.hidden||sub==='troublemaker')){const sp=Object.keys(SPECIAL).filter(k=>SPECIAL[k].sub===sub);sp.forEach(id=>feed.appendChild(postCard(genPost(id))))}
+  (f==="lee"?SPECIAL_LEE:f==="leon"?SPECIAL_LEON:[]).forEach(id=>feed.appendChild(postCard(genPost(id))));
+  if(typeof AMA_SPECIALS!=="undefined"){const di=Math.floor(Date.now()/864e5);feed.appendChild(postCard(genPost(AMA_SPECIALS[di%AMA_SPECIALS.length])))}}
+ if(s&&(s.hidden||s.showSpecial||sub==='troublemaker')){const sp=Object.keys(SPECIAL).filter(k=>SPECIAL[k].sub===sub);sp.forEach(id=>feed.appendChild(postCard(genPost(id))))}
  MYPOSTS.filter(p=>sub==="all"||p.sub===sub).forEach(p=>feed.appendChild(postCard(p)));
  let w=0;const more=$("#more");
  function loadWin(){const list=feedWindow(sub,w,sort);list.forEach((p,i)=>{feed.appendChild(postCard(p));if((i+1)%7===0)feed.appendChild(adCard(i,sub+sort+w))});w++}
@@ -251,6 +253,8 @@ function route(){
  if(k==="p"&&seg[1])return viewPost(seg.slice(1).join("/"));
  if(k==="u"&&seg[1])return viewUser(seg[1]);
  if(k==="subs")return viewSubs();
+ if(k==="tools")return viewTools();
+ if(k==="tool"&&seg[1])return viewTool(seg[1]);
  if(k==="wiki")return viewWiki();
  if(k==="modlog")return viewModlog();
  if(k==="leaderboard")return viewLeader(qs.get("t"));

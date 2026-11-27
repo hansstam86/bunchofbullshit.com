@@ -64,7 +64,7 @@ function genPost(id){
  let user;const by=key.match(/^by~([^~]+)~/);
  if(by)user=decodeURIComponent(by[1]);else if(rc)user=r.pick(["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"]);else if(sd.modOnly)user=r.pick(sd.chars);else user=pickUser(r,sd);
  if(bs){kind="text"}
- if(bs&&typeof TM_BS!=="undefined"&&r.chance(.15))title=r.pick(TM_BS).replace(/^Bullshit of the Day: /,"");
+ if(bs){const pool=(typeof TM_BS!=="undefined"?TM_BS:[]).concat(typeof BS5!=="undefined"?BS5:[]);if(pool.length&&r.chance(.4))title=r.pick(pool).replace(/^Bullshit of the Day: /,"")}
  let score=Math.floor(Math.pow(r(),3)*48000)-(r.chance(.06)?r.int(1,60):0);
  if(bs||rc)score=r.int(20000,99000);
  const ratio=.3+r()*.7;
