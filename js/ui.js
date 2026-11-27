@@ -111,7 +111,7 @@ function viewFeed(sub,sort,q){
  /* pinned / own / bsotd */
  if(sub==="all"&&sort==="hot"){const id=bsotdId();const bp=genPost(id);feed.appendChild(postCard(bp));stat("bsotd");const f=FOR();
   (f==="lee"?SPECIAL_LEE:f==="leon"?SPECIAL_LEON:[]).forEach(id=>feed.appendChild(postCard(genPost(id))))}
- if(s&&s.hidden){const sp=Object.keys(SPECIAL).filter(k=>SPECIAL[k].sub===sub);sp.forEach(id=>feed.appendChild(postCard(genPost(id))))}
+ if(s&&(s.hidden||sub==='troublemaker')){const sp=Object.keys(SPECIAL).filter(k=>SPECIAL[k].sub===sub);sp.forEach(id=>feed.appendChild(postCard(genPost(id))))}
  MYPOSTS.filter(p=>sub==="all"||p.sub===sub).forEach(p=>feed.appendChild(postCard(p)));
  let w=0;const more=$("#more");
  function loadWin(){const list=feedWindow(sub,w,sort);list.forEach((p,i)=>{feed.appendChild(postCard(p));if((i+1)%7===0)feed.appendChild(adCard(i,sub+sort+w))});w++}
