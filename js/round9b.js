@@ -24,7 +24,7 @@ function facTick(S,now){
 function facEvent(S){
  const now=Date.now();if(S.ev||S.status!=="open"||now-S.evAt<5*HR)return;
  const r=RNG("fev|"+Math.floor(now/HR));if(!r.chance(.4))return;
- S.ev={id:r.pick(["typhoon","audit","bosswang"]),at:now};S.evAt=now;facLog(S,"❗ Event: "+S.ev.id)}
+ S.ev={id:r.pick(["typhoon","audit","bosswang","mingtian","hqbcraze"]),at:now};S.evAt=now;facLog(S,"❗ Event: "+S.ev.id)}
 const FAC_EV={
  typhoon:{t:"🌀 Typhoon Mango is 800 km away and your paint is already unhappy.",o:[["Board up the windows (−60)",S=>{S.cash-=60;return"Windows boarded. The typhoon changed course. Of course."}],["Ride it out",S=>{if(Math.random()<.5){S.power=Math.max(0,S.power-40);return"The power went out. The cat stayed dry."}return"Nothing happened. You feel clever. Do not feel clever."}]]},
  audit:{t:"📋 A surprise audit! The auditor is already at the gate. He has a clipboard and a thermos.",o:[["Show them around",S=>{if(S.oven<70&&S.fed>40){S.cash+=100;return"Passed. Suspiciously. +100 for a clean report."}S.cash-=120;return"Findings: oven too hot or workers too hungry. −120 and a 14-page report."}],["Offer tea",S=>{S.cash-=20;return"Tea accepted. Mood improved. Findings: 'observations'. −20."}]]},

@@ -1,0 +1,19 @@
+/* round 10: Huaqiangbei + laowai */
+.hq-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hq-clock{font:800 22px ui-monospace,Menlo,monospace}.hq-money{font:800 20px ui-monospace,Menlo,monospace;color:#2a9d8f}
+.hq-bar{flex:1;min-width:120px;height:10px;background:var(--soft);border:1px solid var(--bd);border-radius:6px;overflow:hidden}.hq-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb703,#e63946)}
+.hq-parts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.hq-chip{font-size:12px;border:1px dashed var(--bd);border-radius:14px;padding:3px 8px;background:var(--soft);color:var(--mute)}.hq-chip.ok{border-style:solid;color:var(--ink);background:#e6f9ea}.hq-chip.bad{background:#fdecee}
+html[data-theme=dark] .hq-chip.ok{background:#0f2b17}html[data-theme=dark] .hq-chip.bad{background:#2b0f13}
+.hq-grid{display:grid;grid-template-columns:230px 1fr;gap:10px;align-items:start}
+@media(max-width:700px){.hq-grid{grid-template-columns:1fr}}
+.hq-map{display:flex;flex-direction:column;gap:4px}
+.hq-floor{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid var(--bd);background:var(--soft);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;position:relative}
+.hq-floor span{font-size:12px;color:var(--mute)}.hq-floor.here{border-color:#e63946;background:#ffe4e6}html[data-theme=dark] .hq-floor.here{background:#3a1218}.hq-floor i{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px}
+.hq-floor:disabled{opacity:.6;cursor:default}
+.hq-stall.sold{opacity:.6}.hq-sh{display:flex;gap:10px;align-items:center}.hq-pe{font-size:30px}.hq-pr{margin-left:auto;font:800 22px ui-monospace,Menlo,monospace}
+.hq-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hq-inv{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.hq-ok{color:#136b2a}.hq-bad{color:#b3202f}
+.lq-opts{display:flex;flex-direction:column;gap:8px}.lq-o{text-align:left;white-space:normal}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gl-card .gl-zh{font:700 34px/1.1 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}.gl-py{font:600 16px Georgia,serif;color:#c1121f;margin:2px 0 4px}.gl-me{margin:6px 0}
