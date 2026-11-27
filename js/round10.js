@@ -45,12 +45,13 @@ const hqbClock=m=>r10pad(Math.floor(m/60))+":"+r10pad(m%60);
 function hqbLog(S,m){S.log.unshift(hqbClock(S.time)+" "+m);S.log=S.log.slice(0,14)}
 function hqbEvent(S){
  const r=RNG("hqbe|"+S.seed+"|"+S.time);if(!r.chance(.38))return;
- const k=r.pick(["trolley","craze","weigh","tomorrow","tea","power"]);
+ const k=r.pick(["trolley","craze","weigh","tomorrow","tea","power","cheese","expo","tailor","exit","dafen","airport","ghost","scanner"]);
  if(k==="trolley"){S.time+=15;if(S.inv.length&&r.chance(.5)){const lost=S.inv.pop();const ls=S.stalls.find(x=>x.id===lost.stall);if(ls)ls.sold=false;hqbLog(S,"🛒 A trolley uncle runs you over (让一让!). You lose 15 min and drop your "+HQB_PARTS.find(p=>p.id===lost.part).n+" under a cart. It does not come back.")}else hqbLog(S,"🛒 A trolley uncle runs you over. 让一让! −15 min. He apologises in 4 languages (all 'move').")}
  else if(k==="craze"){S.crazeOn=true;hqbLog(S,"📈 A new craze hits the floor: LED masks. Every stall now asks +15%. Your voice sounds weaker.")}
  else if(k==="weigh"){hqbLog(S,"⚖️ An auntie weighs your pocket of bits on a kitchen scale and says '9,970'. You have 3. You leave.");S.time+=5}
  else if(k==="tomorrow"){hqbLog(S,"📆 A stall offers 'sample tomorrow, no problem'. 没问题. You do not have a tomorrow. (Closing time 18:00.)")}
  else if(k==="tea"){S.time+=20;hqbLog(S,"🍵 A stall owner insists you drink tea first. It would be rude to leave. −20 min. The tea is great.")}
+ else if(typeof hqbEvent11==="function"&&hqbEvent11(S,k,r)){}
  else if(k==="power"){hqbLog(S,"🔋 Your phone is at 4%. A shared power-bank station saves your day. (¥8 deducted from budget.)");S.budget-=8}
 }
 function hqbAdvance(S,min){S.time+=min;if(S.time>=1080&&!S.over){S.time=1080;S.over=true;hqbLog(S,"🔔 18:00. Closing time. The shutters come down. The trolley uncles go home.")}}
@@ -135,14 +136,14 @@ function viewQuiz(){
  stat("r10quiz");document.title="How long have you been in Shenzhen? · bunchofbullshit";
  let i=0;const ans=[];
  const host=()=>$("#lqh");
- app.innerHTML=R9.head("🧭","How Long Have You Been in Shenzhen?","15 questions. Pick the answer that is <b>closest to your life</b>. Result: a rank from 'Fresh off the Luohu border' to 'Fishing Village Elder', with a shareable card. Affectionate. We're the joke.")+`<div id="lqh"></div>`;setSide("");
+ app.innerHTML=R9.head("🧭","How Long Have You Been in Shenzhen?",LQ.length+" questions. Pick the answer that is <b>closest to your life</b>. Result: a rank from 'Fresh off the Luohu border' to 'Fishing Village Elder', with a shareable card. Affectionate. We're the joke.")+`<div id="lqh"></div>`;setSide("");
  const q=()=>{
   const x=LQ[i];host().innerHTML=`<div class="pcard"><div class="meta">Question ${i+1} / ${LQ.length}</div><div class="hq-bar" style="margin:6px 0 10px"><i style="width:${Math.round(i/LQ.length*100)}%"></i></div><h2 style="margin:0 0 10px;font-size:19px">${esc(x[0])}</h2><div class="lq-opts">${x[1].map((o,k)=>`<button class="btn ghost lq-o" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`;
   host().querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ans.push(+b.dataset.k);i++;JUICE.beep(400+i*30,.07,"square",.05);i<LQ.length?q():result()})};
  function result(){
-  const sc=ans.reduce((a,b)=>a+b,0);const rk=lqRank(sc);trophy("r10_quiz");if(rk[2]==="Fishing Village Elder")trophy("r10_elder");
+  const sc=ans.reduce((a,b)=>a+b,0);const rk=(typeof lqSpecial==="function"&&lqSpecial(ans))||lqRank(sc);trophy("r10_quiz");if(rk[2]==="Fishing Village Elder")trophy("r10_elder");
   LS.set("r10quiz",{sc,rk:rk[2]});
-  host().innerHTML=`<div class="pcard" style="text-align:center"><div style="font-size:58px">${rk[3]}</div><div class="meta">Your rank (${sc}/45 points)</div><h1 style="margin:4px 0">${esc(rk[2])}</h1><p>${esc(rk[4])}</p><div class="tool-nudge">💡 ${esc(rk[5])}</div></div>
+  host().innerHTML=`<div class="pcard" style="text-align:center"><div style="font-size:58px">${rk[3]}</div><div class="meta">Your rank (${sc}/${LQ.length*3} points)</div><h1 style="margin:4px 0">${esc(rk[2])}</h1><p>${esc(rk[4])}</p><div class="tool-nudge">💡 ${esc(rk[5])}</div></div>
   <div class="pcard dipwrap"><canvas id="lqcv" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--bd)"></canvas></div>
   <div class="pcard dip-ui"><div class="r9form"><label class="meta">Your name on the card (optional)</label><input id="lqn" maxlength="30" placeholder="Dave (since 2012)"></div><div class="facbtns"><button class="btn" id="lqpng">⬇ Download PNG</button><button class="btn ghost" id="lqli">in Share on LinkedIn</button><button class="btn ghost" id="lqcopy">🔗 Copy link</button><button class="btn ghost" id="lqagain">🔁 Again</button></div></div>`;
   const cv=$("#lqcv");const redraw=()=>lqDraw(cv,$("#lqn").value,rk,sc);redraw();$("#lqn").oninput=redraw;
@@ -160,7 +161,7 @@ function lqDraw(cv,name,rk,sc){
  g.font="900 66px Georgia,serif";g.fillStyle="#c1121f";let t=rk[2],fs=66;while(g.measureText(t).width>W-160&&fs>34){fs-=4;g.font=`900 ${fs}px Georgia,serif`}g.fillText(t,W/2,355);
  g.font="italic 28px Georgia,serif";g.fillStyle="#3a2a1a";
  const words=rk[4].split(" ");let line="",y=420;words.forEach(w=>{const t2=line?line+" "+w:w;if(g.measureText(t2).width>W-240){g.fillText(line,W/2,y);y+=36;line=w}else line=t2});g.fillText(line,W/2,y);
- const nm=(name||"").trim().slice(0,30);g.font="700 30px Georgia,serif";g.fillStyle="#1c1c1c";g.fillText(nm?nm+" · "+sc+"/45":sc+"/45 points",W/2,540);
+ const nm=(name||"").trim().slice(0,30);g.font="700 30px Georgia,serif";g.fillStyle="#1c1c1c";g.fillText(nm?nm+" · "+sc+"/"+LQ.length*3:sc+"/"+LQ.length*3+" points",W/2,540);
  g.font="20px Georgia,serif";g.fillStyle="#7a1d1d";g.fillText("bunchofbullshit.com/#/laowaiquiz · 老外 edition · affectionate and made up",W/2,584)}
 
 /* ================= SZ GLOSSARY ================= */

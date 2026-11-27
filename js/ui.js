@@ -275,6 +275,7 @@ function route(){
  if(k==="trophies")return viewTrophies();
  if(k==="chat")return viewChat();
  if(k==="search")return viewSearch(qs.get("q"));
+ if(typeof r11Route==="function"&&r11Route(k,seg))return;
  if(typeof r10Route==="function"&&r10Route(k,seg))return;
  if(typeof r9Route==="function"&&r9Route(k,seg))return;
  if(BOB.route(k,seg))return;
