@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const subs = new Set();
-for (const f of ['js/data.js', 'js/data2.js']) {
+for (const f of ['js/data.js', 'js/data2.js', 'js/data3.js']) {
   const t = fs.readFileSync(path.join(root, f), 'utf8');
   for (const m of t.matchAll(/^\s*sub\("([a-z0-9_]+)"/gm)) subs.add(m[1]);
 }
