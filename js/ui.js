@@ -65,6 +65,8 @@ function sideHtml(sub){
  else h+=`<div class="box"><h3>r/all</h3><div>The front page of nonsense. Infinite posts, zero facts.</div></div>
   <div class="box"><h3>Rules</h3><div><ol style="padding-left:18px;margin:0"><li>All posts must be bullshit.</li><li>Facts will be removed.</li><li>No reposts unless they're worse.</li><li>Be nice. Being wrong is fine.</li><li>Mods are three raccoons in a lab coat.</li></ol></div></div>`;
  if(typeof toolsBox!=="undefined")h+=toolsBox();
+ if(typeof canteenBox!=="undefined")h+=canteenBox();
+ if(typeof modlogBox!=="undefined")h+=modlogBox();
  h+=`<div class="box"><h3>Top communities</h3><div><ul>${topSubs.map(x=>`<li><a href="${ls(x)}" style="color:inherit;text-decoration:none">${SUBS[x].e} r/${x}</a></li>`).join("")}</ul><p><a href="#/subs">See all ${SUBLIST.length} communities →</a></p></div></div>`;
  h+=`<div class="box"><h3>Moderators</h3><div><ul style="list-style:none;padding:0">${["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"].map(m=>`<li><a href="${lu(m)}">🦝 u/${m}</a></li>`).join("")}</ul><span class="meta">(Two are coats.)</span></div></div>`;
  const a=RNG("sidead|"+todayKey()+sub).pick(ADS);
@@ -107,6 +109,7 @@ function viewFeed(sub,sort,q){
  if(s)h+=`<div class="pcard" style="border-top:6px solid ${s.c}"><div style="font-size:30px">${s.e}</div><h1>r/${sub}</h1><div>${esc(s.d)}</div>${s.hidden?`<div class="meta">🕶️ secret community. You found it.</div>`:""}<div class="meta">${members(sub)}k members · rules: ${s.rules.map(r=>esc(r.replace(/\{noun\}/g,"banana"))).join(" / ")}</div></div>`;
  h+=sortTabs(sub,sort)+`<div id="realfeed"></div><div id="feed"></div><div id="more">loading more bullshit…</div>`;
  app.innerHTML=h;
+ if(typeof haggleFeedHook==="function")haggleFeedHook(sub);
  app.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{go(sub==="all"?"/":"/r/"+sub,t.dataset.s);toast(SORT_MSG[t.dataset.s])});
  const feed=$("#feed");BOB.loadFeed(sub,sort,$("#realfeed"));
  /* pinned / own / bsotd */
@@ -160,7 +163,7 @@ function viewPost(id){
   MYCOM[id]=(MYCOM[id]||[]).concat(t).slice(-30);LS.set("bcom",MYCOM);my.unshift({id:"me"+my.length,depth:0,score:1,ageH:.01,text:t,user:"you",me:true,kids:0,del:false});$("#cin").value="";render();addK(1);stat("mycom");
   setTimeout(()=>{const b={id:"bot",depth:0,score:RND.int(-5,500),ageH:.02,text:fill(RND.pick(REPLY_BOT),RND),user:RND.pick(["raccoon_mod_1","raccoon_mod_2","VP_Quality_Whiskers"]),mod:true,kids:0,del:false};cl.insertBefore(commentEl(p,b),cl.firstChild.nextSibling||null);},1400);
   toast("Comment posted. Only you can see it. (A raccoon is reading it.)")};
- render();setSide(p.sub)}
+ render();if(typeof haggleThreadHook==="function")haggleThreadHook(p);setSide(p.sub)}
 
 function viewUser(name,skip){
  if(!skip&&userKey(name)!=="you"){BOB.viewUser(name,false).then(ok=>{if(ok===false)viewUser(name,true)});return}
@@ -193,8 +196,8 @@ function viewWiki(){
 
 function viewModlog(){
  trophy("modlog");document.title="Mod log · bunchofbullshit";let page=0;
- app.innerHTML=`<div class="pcard"><h1>🕵️ Moderator log</h1><div class="meta">Every action taken by the three raccoons (two are coats). Refreshes daily.</div><table class="t" id="mt"><tr><th>When</th><th>Mod</th><th>Action</th><th>Reason</th></tr></table><div class="loadmore" id="mm">⬇ older entries</div></div>`;
- function add(){modLog(page++).forEach(l=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${l.ago}</td><td><a href="${lu(l.mod)}">u/${l.mod}</a></td><td>${esc(l.act)} ${esc(l.tgt)}</td><td>${esc(l.why)}</td>`;$("#mt").appendChild(tr)})}
+ app.innerHTML=`<div class="pcard"><h1>🕵️ Moderator log</h1><div class="meta"><b>Satire.</b> Every action taken by the three raccoons (two are coats) and the canteen aunties. All entries are generated and made up; real moderation happens elsewhere and is boring. Refreshes daily.</div><table class="t" id="mt"><tr><th>When</th><th>Mod</th><th>Action</th><th>Reason</th></tr></table><div class="loadmore" id="mm">⬇ older entries</div></div>`;
+ function add(){const pg=page++;modXEntries(pg).concat(modLog(pg)).forEach(l=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${l.ago}</td><td><a href="${lu(l.mod)}">u/${l.mod}</a></td><td>${esc(l.act)} ${esc(l.tgt)}</td><td>${esc(l.why)}</td>`;$("#mt").appendChild(tr)})}
  add();$("#mm").onclick=add;setSide("")}
 
 function viewLeader(tab){
@@ -257,6 +260,8 @@ function route(){
  if(k==="tool"&&seg[1])return viewTool(seg[1]);
  if(k==="wiki")return viewWiki();
  if(k==="modlog")return viewModlog();
+ if(k==="canteen")return viewCanteen();
+ if(k==="haggle")return viewHaggle();
  if(k==="leaderboard")return viewLeader(qs.get("t"));
  if(k==="trophies")return viewTrophies();
  if(k==="chat")return viewChat();
@@ -274,7 +279,7 @@ window.addEventListener("hashchange",route);
  const th=document.documentElement.dataset.theme;$("#themebtn").textContent=th==="dark"?"☀️":"🌙";
  $("#themebtn").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;localStorage.btheme=d;$("#themebtn").textContent=d==="dark"?"☀️":"🌙";if(d==="dark")trophy("dark");toast(d==="dark"?"Dark mode. The bullshit is now harder to see.":"Light mode. Bullshit everywhere.")};
  $("#logo").addEventListener("click",()=>{if(location.hash.length>2)go("/")});
- $("#chatbtn").onclick=()=>go("/chat");$("#trbtn").onclick=()=>go("/trophies");
+ $("#ktvbtn").onclick=ktvStart;$("#chatbtn").onclick=()=>go("/chat");$("#trbtn").onclick=()=>go("/trophies");
  $("#hint1").onclick=()=>{trophy("lee");bananaRain(30);toast("🍌 Lee knows. Say the word. (Hint: it's a mineral.)",3500)};
  $("#hint2").onclick=()=>ticketPops();
  $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim()){const q=e.target.value.trim();e.target.blur();go("/search?q="+encodeURIComponent(q).replace(/%2F/g,"/"))}});

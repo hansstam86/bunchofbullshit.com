@@ -45,10 +45,11 @@ function wordEgg(w){
  if(w.includes("banana")){bananaRain(40);toast("🍌 Banana for scale. (Now try the other word.)");return "banana"}
  if(w.includes("erledigt")){bigStamp("Erledigt");trophy("erledigt");return "erledigt"}
  if(w.includes("rogue")){ticketPops();return "rogue"}
+ if(w==="ktv"||/\bktv\b/.test(w)){if(typeof ktvStart==="function")ktvStart();return "ktv"}
  if(w.includes("chineseay")){trophy("chineseay");toast("📕 'Chineseay'. Gifted. Unread. Load-bearing.",3500);return "chineseay"}
  if(/birthday|cake|\b30 oct/.test(w)){confetti();trophy("birthday");toast("🎂 Happy birthday, Leon. (If it isn't your birthday: cake anyway. Approval pending.)",3800);return "birthday"}
  return ""}
-(function(){let buf="";const KW=["potassium","banana","erledigt","rogue","chineseay"];
+(function(){let buf="";const KW=["potassium","banana","erledigt","rogue","chineseay","ktv"];
  document.addEventListener("keydown",e=>{
   const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
   if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-12);for(const k of KW)if(buf.endsWith(k)){wordEgg(k);buf="";break}}

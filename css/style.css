@@ -158,3 +158,34 @@ html[data-theme=dark] .fw-bubble{background:#005c4b;color:#e8e8ea}
 .ap-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ap-e{font-size:28px}
 .ap-t{font-size:14.5px;line-height:1.45;margin-bottom:10px}.ap-b{display:flex;gap:8px;flex-wrap:wrap}.ap-b .btn{padding:6px 12px;font-size:13px}
 @media(max-width:600px){.auntie-pop{left:8px;right:8px;width:auto;bottom:8px}}
+/* round 6: KTV, canteen, haggle, mod log */
+.ktv{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.ktv-glow{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#ff2bd666,transparent 50%),radial-gradient(circle at 80% 30%,#18e0ff66,transparent 50%),radial-gradient(circle at 50% 90%,#ffe14d55,transparent 55%);animation:ktvhue 3.2s linear infinite;mix-blend-mode:screen}
+.ktv.calm .ktv-glow{animation:none;opacity:.55}
+@keyframes ktvhue{to{filter:hue-rotate(360deg)}}
+.ktv-ball{position:absolute;top:56px;left:12%;font-size:64px;transform-origin:50% -40px;animation:ktvsw 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px #fff)}
+.ktv-ball.r{left:auto;right:12%;font-size:48px;animation-delay:-1.2s}
+.ktv.calm .ktv-ball{animation:none}
+@keyframes ktvsw{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.ktv-bar{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;background:linear-gradient(180deg,#0b0420cc,#12062dee);color:#fff;text-align:center;padding:12px 16px 14px;border-top:3px solid #ff2bd6;box-shadow:0 -4px 24px #ff2bd699}
+.ktv-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#18e0ff;text-shadow:0 0 8px #18e0ff}
+.ktv-top button{background:#fff2;border:1px solid #fff5;color:#fff;border-radius:6px;cursor:pointer;font-size:15px;padding:2px 8px;margin-left:6px}
+.ktv-l{font-weight:800;line-height:1.3}.ktv-cur{font-size:clamp(20px,3.6vw,34px);margin:8px 0 4px;text-shadow:0 0 10px #ff2bd6,0 0 22px #ff2bd6}
+.ktv-cur .w{color:#fff9;transition:color .1s}.ktv-cur .w.done{color:#ffe14d;text-shadow:0 0 10px #ffe14d}.ktv-cur .w.now{color:#fff;display:inline-block;transform:translateY(-4px) scale(1.12);text-shadow:0 0 14px #18e0ff}
+.ktv.calm .ktv-cur .w.now{transform:none}
+.ktv-nxt{font-size:clamp(14px,2.2vw,20px);color:#ffffffa0}.ktv-sub{font-size:11px;color:#ffffff80;margin-top:6px}
+body.ktv-on main,body.ktv-on header{animation:ktvpage 3.2s linear infinite}
+body.ktv-on .ktv.calm~*{}
+@keyframes ktvpage{from{filter:hue-rotate(0)saturate(1.5)}to{filter:hue-rotate(360deg)saturate(1.5)}}
+@media(prefers-reduced-motion:reduce){body.ktv-on main,body.ktv-on header{animation:none;filter:hue-rotate(260deg) saturate(1.4)}.ktv-glow,.ktv-ball{animation:none}.ktv-cur .w.now{transform:none}}
+.cn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cn-card{margin:0}.cn-ico{font-size:30px}.cn-dish{font-size:18px;margin:4px 0 6px;line-height:1.25}
+.cq{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:3px 0}.cq-b{height:100%}
+.cn-special{border-left:6px solid #f4a261}.cn-note{border-left:6px solid #2a9d8f;background:var(--soft)}.cn-mei{font-size:13px;margin:8px 0 2px}
+@media(max-width:700px){.cn-grid{grid-template-columns:1fr}}
+.hg-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.hg-av{font-size:34px}
+.hg-collapse{display:flex;gap:12px;align-items:center;border-left:6px solid #d98e04}.hg-collapse .btn{margin-left:auto;white-space:nowrap}
+.hg-meter{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hg-mbar{flex:1;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:7px;overflow:hidden}.hg-mfill{height:100%;transition:width .3s}
+.hg-deal{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.hg-chip{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px 9px}.hg-chip i{font-style:normal;color:var(--mute);margin-right:3px}.hg-chip.ok{background:#2a9d8f22;border-color:#2a9d8f}
+.hg-in input{flex:1;min-width:0;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.mb.bad{background:#e63946;color:#fff;max-width:100%}
+.ml-i{font-size:13px;padding:5px 0;border-top:1px dashed var(--line);line-height:1.35}.ml-i:first-child{border-top:0}
