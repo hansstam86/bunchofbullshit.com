@@ -9,7 +9,7 @@ routes = [{ pattern = "bunchofbullshit.com", custom_domain = true }, { pattern =
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/p/*", "/r/*"]
 
 [[d1_databases]]
 binding = "DB"

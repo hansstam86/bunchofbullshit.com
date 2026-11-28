@@ -110,7 +110,7 @@ function viewFeed(sub,sort,q){
  const s=SUBS[sub];if(sub!=="all"){stat("subs_"+sub,1);const n=Object.keys(ST).filter(k=>k.startsWith("subs_")).length;if(n>=10)trophy("subs10");if(sub==="potassium")trophy("banana");if(sub==="leonsarmy"){trophy("leon")}}
  let h="";
  if(sub==="all")h+=banners();
- if(s)h+=`<div class="pcard" style="border-top:6px solid ${s.c}"><div style="font-size:30px">${s.e}</div><h1>r/${sub}</h1><div>${esc(s.d)}</div>${s.hidden?`<div class="meta">🕶️ secret community. You found it.</div>`:""}<div class="meta">${members(sub)}k members · rules: ${s.rules.map(r=>esc(r.replace(/\{noun\}/g,"banana"))).join(" / ")}</div></div>`;
+ if(s)h+=`<div class="pcard" style="border-top:6px solid ${s.c}"><div style="font-size:30px">${s.e}</div><h1>r/${sub}</h1><div>${esc(s.d)}</div>${s.hidden?`<div class="meta">🕶️ secret community. You found it.</div>`:""}<div class="meta"><a href="/r/${sub}" class="subshare" onclick="event.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(this.href);toast('Link copied.')" title="Copy a link with a nice preview">🔗 share this community</a></div><div class="meta">${members(sub)}k members · rules: ${s.rules.map(r=>esc(r.replace(/\{noun\}/g,"banana"))).join(" / ")}</div></div>`;
  h+=sortTabs(sub,sort)+`<div id="realfeed"></div><div id="feed"></div><div id="more">loading more bullshit…</div>`;
  app.innerHTML=h;
  if(typeof haggleFeedHook==="function")haggleFeedHook(sub);

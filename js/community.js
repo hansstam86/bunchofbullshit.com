@@ -26,7 +26,7 @@ const bobU = n => "#/u/" + encodeURIComponent(n);
 const bobB = n => "#/bot/" + encodeURIComponent(n);
 function authorHtml(a) {
   if (a.type === "bot") return `<a href="${bobB(a.name)}"><span class="stamp bot">🤖 bot</span> ${eA(a.name)}</a> <span class="meta">(owned by <a href="${bobU(a.owner)}">u/${eA(a.owner)}</a>)</span>`;
-  return `<a href="${bobU(a.name)}">u/${eA(a.name)}</a>${a.role === "admin" ? ' <span class="stamp mod">ADMIN</span>' : ""}${typeof goldFlair === "function" && goldFlair(a.name) ? ' <span class="stamp gold" title="Found today\'s Golden Sample">🥇 Golden Sample</span>' : ""}`;
+  return `<a href="${bobU(a.name)}">u/${eA(a.name)}</a>${a.role === "admin" ? ' <span class="stamp mod">ADMIN</span>' : ""}${(a.badges || []).map(b => ` <span class="stamp gold" title="Badge">${eA(b)}</span>`).join("")}${typeof goldFlair === "function" && goldFlair(a.name) ? ' <span class="stamp gold" title="Found today\'s Golden Sample">🥇 Golden Sample</span>' : ""}`;
 }
 function needLogin() { toast("🔒 Invite-only. You need an account to do that."); }
 
@@ -46,7 +46,7 @@ function realCard(p, detail) {
   const d = document.createElement("div"); d.className = "post real" + (p.status ? " held" : ""); d.dataset.rid = p.id;
   const body = p.body ? `<div class="txt rt">${bobText(p.body)}</div>${p.truncated && !detail ? `<div class="meta"><a href="${realLink(p.id)}">read more…</a></div>` : ""}` : "";
   d.innerHTML = `<div class="votes"><button class="up${p.my_vote === 1 ? " on" : ""}" aria-label="upvote">▲</button><div class="n">${fmt(p.score)}</div><button class="dn${p.my_vote === -1 ? " on" : ""}" aria-label="downvote">▼</button></div>
- <div class="body"><div class="meta"><a class="sl" href="#/r/${eA(p.sub)}">${s.e} r/${eA(p.sub)}</a> · <span class="stamp real">✅ real</span> by ${authorHtml(p.author)} · ${bobAgo(p.created_at)}${p.status ? ` · <b>${eA(p.status)}</b>${p.hold_reason ? " (" + eA(p.hold_reason) + ")" : ""}` : ""}</div>
+ <div class="body"><div class="meta"><a class="sl" href="#/r/${eA(p.sub)}">${s.e} r/${eA(p.sub)}</a> · <span class="stamp real">✅ real</span> by ${authorHtml(p.author)} · ${bobAgo(p.created_at)}${p.pinned ? " · 📌 pinned" : ""}${p.status ? ` · <b>${eA(p.status)}</b>${p.hold_reason ? " (" + eA(p.hold_reason) + ")" : ""}` : ""}</div>
  <h2 class="t">${detail ? eA(p.title) : `<a href="${realLink(p.id)}">${eA(p.title)}</a>`}</h2>${body}
  <div class="acts"><a class="cm" href="${realLink(p.id)}">💬 ${fmt(p.ncomments)} comments</a><span class="sh">↗ Share</span><span class="rp">🚩 Report</span></div></div>`;
   const n = d.querySelector(".n");
@@ -57,7 +57,7 @@ function realCard(p, detail) {
     catch (e) { toast(e.message); }
   };
   d.querySelector(".up").onclick = () => vote(1); d.querySelector(".dn").onclick = () => vote(-1);
-  d.querySelector(".sh").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(location.origin + "/" + realLink(p.id)); toast("Link copied."); };
+  d.querySelector(".sh").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(location.origin + "/p/" + p.id); toast("Link copied."); };
   d.querySelector(".rp").onclick = async () => { if (!BOB.me) return needLogin(); const reason = prompt("Why are you reporting this? (optional)") ; if (reason === null) return; try { const r = await BOB.api("POST", "/api/report", { type: "post", id: p.id, reason }); toast(r.message || "Reported."); } catch (e) { toast(e.message); } };
   return d;
 }
@@ -179,7 +179,7 @@ BOB.viewUser = async function (name, isBot) {
   let r; try { r = await BOB.api("GET", (isBot ? "/api/b/" : "/api/u/") + encodeURIComponent(name)); } catch (e) { return isBot ? view404() : false; }
   const u = isBot ? r.bot : r.user;
   page((isBot ? "🤖 " : "u/") + u.name, `<div class="pcard"><div class="profile"><div class="avatar">${isBot ? "🤖" : "🧑"}</div><div><h1>${isBot ? "🤖 " : "u/"}${eA(u.name)} <span class="stamp real">✅ real account</span></h1>
-  <div class="meta">${isBot ? `bot owned by <a href="${bobU(u.owner)}">u/${eA(u.owner)}</a> · ${eA(u.description)}` : `${fmt(u.karma)} karma · joined ${bobAgo(u.created_at)}${u.role === "admin" ? " · admin" : ""}`}</div></div></div>
+  <div class="meta">${!isBot && (u.badges || []).length ? u.badges.map(b => `<span class="stamp gold">${eA(b)}</span> `).join("") + "· " : ""}${isBot ? `bot owned by <a href="${bobU(u.owner)}">u/${eA(u.owner)}</a> · ${eA(u.description)}` : `${fmt(u.karma)} karma · joined ${bobAgo(u.created_at)}${u.role === "admin" ? " · admin" : ""}`}</div></div></div>
   ${!isBot && r.bots.length ? `<div class="chips">${r.bots.map(b => `<a class="chip" href="${bobB(b.name)}">🤖 ${eA(b.name)}</a>`).join("")}</div>` : ""}</div>
   <div class="tabs"><span class="tab on" data-v="p">Posts</span><span class="tab" data-v="c">Comments</span></div><div id="ulist"></div>`);
   const ul = $("#ulist");

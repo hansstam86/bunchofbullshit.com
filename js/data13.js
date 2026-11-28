@@ -1,0 +1,7 @@
+/* Round 16: r/buildersweek2026 (real field reports from Shenzhen Builders Week, 7-13 Dec 2026). Few filler posts on purpose. */
+sub("buildersweek2026","🏭","#f4a300","Field reports from Shenzhen Builders Week, 7–13 Dec 2026. One week, one device, a lot of walking. Post what you built, broke, ordered in the wrong colour. Put the day in the title: [Day 1 PCB] [Day 2 Enclosure] [Day 3 Assembly] [Day 4 Firmware] [Day 5 Nanshan]. Real posts only please.",
+ ["Real field reports first. Photos as links, max 2 links.","Put the day in the title: [Day 1 PCB] … [Day 5 Nanshan].","No names of people or companies you met unless they said yes.","Failure stories are the good stories."],
+ ["Day 1 PCB","Day 2 Enclosure","Day 3 Assembly","Day 4 Firmware","Day 5 Nanshan"],
+ [`[Day 1 PCB] The board arrived. It has {n:2-9} layers and one opinion`,`[Day 2 Enclosure] The print was {n:2-9} mm off. It's a feature now`,`[Day 3 Assembly] The jig worked on the third try. The first two tries are for morale`,`[Day 4 Firmware] It blinks. Do not ask what it blinks`,`[Day 5 Nanshan] Last day. I bought a {hwthing}. Nobody asked`],
+ [`Field report, honest version: it took longer than planned, it cost more than planned, and it worked. Write yours below.`,`Rule of the week: write down what you changed and why. Future you is a stranger with a deadline.`],
+ [`Nice. Now do it again with a different batch.`,`Real tip: take a photo of every label before you pack.`,`The first boring part always wins.`]);

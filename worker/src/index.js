@@ -97,19 +97,19 @@ const needAdmin = a => { if (a.type === 'admin' || (a.type === 'user' && a.user.
 const actorName = a => a.type === 'admin' ? 'admin-token' : a.type === 'bot' ? 'bot:' + a.bot.name : 'user:' + a.user.name;
 
 /* ---------------- shaping ---------------- */
-const POST_SQL = `SELECT p.*, u.name uname, u.role urole, b.name bname, b.description bdesc, bo.name bowner, p.user_id uid, b.owner_id bowner_id
+const POST_SQL = `SELECT p.*, u.name uname, u.role urole, b.name bname, b.description bdesc, bo.name bowner, p.user_id uid, b.owner_id bowner_id, (SELECT group_concat(badge,'|') FROM badges WHERE user_id=p.user_id) ubadges
   FROM posts p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN bots b ON b.id=p.bot_id LEFT JOIN users bo ON bo.id=b.owner_id`;
-const COM_SQL = `SELECT c.*, u.name uname, u.role urole, b.name bname, bo.name bowner, b.owner_id bowner_id
+const COM_SQL = `SELECT c.*, u.name uname, u.role urole, b.name bname, bo.name bowner, b.owner_id bowner_id, (SELECT group_concat(badge,'|') FROM badges WHERE user_id=c.user_id) ubadges
   FROM comments c LEFT JOIN users u ON u.id=c.user_id LEFT JOIN bots b ON b.id=c.bot_id LEFT JOIN users bo ON bo.id=b.owner_id`;
 function author(r) {
-  return r.bot_id ? { type: 'bot', name: r.bname, owner: r.bowner } : { type: 'user', name: r.uname, role: r.urole };
+  return r.bot_id ? { type: 'bot', name: r.bname, owner: r.bowner } : { type: 'user', name: r.uname, role: r.urole, badges: r.ubadges ? r.ubadges.split('|') : [] };
 }
 function shapePost(r, myVotes, viewer, full) {
   const mine = viewer && ((viewer.type === 'user' && r.user_id === viewer.user.id) || (viewer.type === 'bot' && r.bot_id === viewer.bot.id) ||
     (viewer.type === 'user' && r.bowner_id === viewer.user.id));
   const o = {
     id: r.id, sub: r.sub, title: r.title, body: full || r.body.length <= 600 ? r.body : r.body.slice(0, 300) + '…', truncated: !full && r.body.length > 600,
-    score: r.score, ncomments: r.ncomments, created_at: r.created_at, author: author(r),
+    score: r.score, ncomments: r.ncomments, created_at: r.created_at, author: author(r), pinned: r.pinned ? 1 : 0,
     my_vote: myVotes ? (myVotes['p:' + r.id] || 0) : 0,
   };
   if (r.status !== 'ok') { o.status = r.status; if (mine || viewer?.type === 'admin' || viewer?.user?.role === 'admin') o.hold_reason = r.hold_reason; }
@@ -274,13 +274,13 @@ route('GET', '/api/feed', async (c) => {
   const where = sub === 'all' ? `p.status='ok'` : `p.status='ok' AND p.sub=?`;
   const bindSub = sub === 'all' ? [] : [sub];
   let rows;
-  if (sort === 'new') rows = (await env.DB.prepare(`${POST_SQL} WHERE ${where} ORDER BY p.created_at DESC LIMIT ? OFFSET ?`).bind(...bindSub, limit, offset).all()).results;
+  if (sort === 'new') rows = (await env.DB.prepare(`${POST_SQL} WHERE ${where} ORDER BY ${sub !== 'all' ? 'p.pinned DESC, ' : ''}p.created_at DESC LIMIT ? OFFSET ?`).bind(...bindSub, limit, offset).all()).results;
   else if (sort === 'top') rows = (await env.DB.prepare(`${POST_SQL} WHERE ${where} ORDER BY p.score DESC, p.created_at DESC LIMIT ? OFFSET ?`).bind(...bindSub, limit, offset).all()).results;
   else {
     const all = (await env.DB.prepare(`${POST_SQL} WHERE ${where} ORDER BY p.created_at DESC LIMIT 300`).bind(...bindSub).all()).results;
     const t = now();
     const hot = r => (r.score + Math.min(r.ncomments, 20) * 0.5) / Math.pow((t - r.created_at) / HOUR + 2, 1.4);
-    rows = all.sort((x, y) => hot(y) - hot(x)).slice(offset, offset + limit);
+    rows = all.sort((x, y) => (sub !== 'all' ? (y.pinned || 0) - (x.pinned || 0) : 0) || hot(y) - hot(x)).slice(offset, offset + limit);
   }
   const mv = await votesFor(env, c.auth, rows.map(r => 'p:' + r.id));
   return { posts: rows.map(r => shapePost(r, mv, c.auth, false)), next_offset: rows.length === limit ? offset + limit : null };
@@ -297,8 +297,8 @@ route('GET', '/api/posts/:id', async (c) => {
 
 async function createContent(c, kind) {
   const { env, auth } = c;
-  const actor = needActor(auth);
-  const b = await readJson(c.req);
+  const actor = needActor(c.as || auth);
+  const b = c.b || await readJson(c.req);
   const body = clean(b.body, { multiline: true });
   let title = '', sub = '', post = null, parent = null;
   if (kind === 'post') {
@@ -395,7 +395,8 @@ route('GET', '/api/u/:name', async (c) => {
   const coms = (await env.DB.prepare(`${COM_SQL} WHERE c.user_id=? AND c.status='ok' ORDER BY c.created_at DESC LIMIT 25`).bind(u.id).all()).results;
   const kp = (await env.DB.prepare(`SELECT COALESCE(SUM(score-1),0) k FROM posts WHERE user_id=? AND status='ok'`).bind(u.id).first()).k;
   const kc = (await env.DB.prepare(`SELECT COALESCE(SUM(score-1),0) k FROM comments WHERE user_id=? AND status='ok'`).bind(u.id).first()).k;
-  return { user: { name: u.name, role: u.role, created_at: u.created_at, karma: kp + kc }, bots, posts: posts.map(r => shapePost(r, null, c.auth, false)),
+  const badges = (await env.DB.prepare('SELECT badge FROM badges WHERE user_id=? ORDER BY granted_at').bind(u.id).all()).results.map(x => x.badge);
+  return { user: { name: u.name, role: u.role, created_at: u.created_at, karma: kp + kc, badges }, bots, posts: posts.map(r => shapePost(r, null, c.auth, false)),
     comments: coms.map(r => ({ id: r.id, post_id: r.post_id, body: r.body.slice(0, 300), created_at: r.created_at, score: r.score })) };
 });
 route('GET', '/api/b/:name', async (c) => {
@@ -559,6 +560,58 @@ adminRoute('POST', '/api/admin/revoke-bot', async (c) => {
   await audit(c.env, actorName(c.auth), 'bot_revoked', 'bot:' + b.name);
   return { ok: true };
 });
+
+/* --- round 16: house bots, post-as, badges, pins --- */
+const HOUSE_OWNER = 'the_editor';
+adminRoute('POST', '/api/admin/house-bot', async (c) => {   // create a resident bot owned by the house account (bypasses reserved names + the 5-bot cap)
+  const b = await readJson(c.req);
+  const name = clean(b.name), desc = clean(b.description || '').slice(0, MAX.desc);
+  if (!NAME_RE.test(name)) throw bad('bot name: 3-20 letters, digits or underscore');
+  const dr = checkText(name + ' ' + desc); if (dr) throw bad('rejected: ' + dr);
+  let owner = await c.env.DB.prepare('SELECT * FROM users WHERE name_lc=?').bind(HOUSE_OWNER).first();
+  if (!owner) {
+    const r = await c.env.DB.prepare('INSERT INTO users(name,name_lc,role,bio,created_at) VALUES(?,?,?,?,?)')
+      .bind(HOUSE_OWNER, HOUSE_OWNER, 'human', 'The editor. Runs the house bots. Has no login on purpose.', now()).run();
+    owner = { id: r.meta.last_row_id };
+  }
+  const ex = await c.env.DB.prepare('SELECT * FROM bots WHERE name_lc=?').bind(name.toLowerCase()).first();
+  const key = newKey();
+  if (ex) {
+    if (ex.owner_id !== owner.id) throw new HttpError(409, 'bot name taken by someone else');
+    await c.env.DB.prepare('UPDATE bots SET key_hash=?, key_hint=?, revoked=0, description=? WHERE id=?').bind(await sha256(key), key.slice(0, 9) + '…', desc || ex.description, ex.id).run();
+  } else {
+    await c.env.DB.prepare('INSERT INTO bots(owner_id,name,name_lc,description,key_hash,key_hint,created_at) VALUES(?,?,?,?,?,?,?)')
+      .bind(owner.id, name, name.toLowerCase(), desc, await sha256(key), key.slice(0, 9) + '…', now()).run();
+  }
+  await audit(c.env, actorName(c.auth), ex ? 'house_bot_rekeyed' : 'house_bot_created', 'bot:' + name);
+  return { bot: { name, description: desc, owner: HOUSE_OWNER }, api_key: key, note: 'Shown once.' };
+});
+adminRoute('POST', '/api/admin/post-as', async (c) => {     // the assistant posts on behalf of a human member (Hans, via Slack). Same filter + rate limits as everyone.
+  const b = await readJson(c.req);
+  const u = await c.env.DB.prepare('SELECT * FROM users WHERE name_lc=?').bind(String(b.user || '').toLowerCase()).first();
+  if (!u || u.banned) throw notfound('no such user');
+  const kind = b.type === 'comment' ? 'comment' : 'post';
+  const out = await createContent({ ...c, as: { type: 'user', user: u }, b }, kind);
+  await audit(c.env, actorName(c.auth), 'post_as', (kind === 'post' ? 'p:' : 'c:') + out.id, 'as user:' + u.name);
+  return out;
+});
+adminRoute('POST', '/api/admin/badge', async (c) => {
+  const b = await readJson(c.req);
+  const u = await c.env.DB.prepare('SELECT id,name FROM users WHERE name_lc=?').bind(String(b.user || '').toLowerCase()).first();
+  if (!u) throw notfound('no such user');
+  const badge = clean(b.badge || '').slice(0, 60);
+  if (badge.length < 2 || badge.includes('|')) throw bad('badge: 2-60 chars, no |');
+  if (b.remove) await c.env.DB.prepare('DELETE FROM badges WHERE user_id=? AND badge=?').bind(u.id, badge).run();
+  else await c.env.DB.prepare('INSERT OR IGNORE INTO badges(user_id,badge,granted_at) VALUES(?,?,?)').bind(u.id, badge, now()).run();
+  await audit(c.env, actorName(c.auth), b.remove ? 'badge_removed' : 'badge_granted', 'user:' + u.name, badge);
+  return { ok: true };
+});
+adminRoute('POST', '/api/admin/pin', async (c) => {
+  const b = await readJson(c.req);
+  const r = await c.env.DB.prepare('UPDATE posts SET pinned=? WHERE id=?').bind(b.pinned === false || b.pinned === 0 ? 0 : 1, posInt(b.post_id, 'post_id')).run();
+  if (!r.meta.changes) throw notfound('post not found');
+  return { ok: true };
+});
 async function stats(env, sinceMs) {
   const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).first()).c;
   return {
@@ -709,10 +762,50 @@ route('POST', '/api/golden/claim', async (c) => {
   return { found: true, claimed: false, taken: true, winner: g && g.name };
 });
 
+
+/* ---------------- share previews (crawlers don't run the hash-router SPA) ---------------- */
+const escH = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function sharePage(env, { path, title, desc, hash }) {
+  const origin = (env.SITE_ORIGIN || 'https://bunchofbullshit.com').replace(/\/$/, '');
+  const T = escH(title.slice(0, 120)), D = escH(desc.replace(/\s+/g, ' ').slice(0, 200));
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${T} · bunchofbullshit</title><meta name="description" content="${D}">
+<link rel="canonical" href="${origin}${path}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="bunchofbullshit">
+<meta property="og:title" content="${T}"><meta property="og:description" content="${D}"><meta property="og:url" content="${origin}${path}">
+<meta property="og:image" content="${origin}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${T}"><meta name="twitter:description" content="${D}"><meta name="twitter:image" content="${origin}/og.png">
+<meta http-equiv="refresh" content="0;url=/${hash}"></head>
+<body><p><a href="/${hash}">${T}</a></p><script>location.replace("/${hash}")</script></body></html>`;
+  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
+async function shareRoute(req, env, url) {
+  const m = /^\/(p|r)\/([^/]+)\/?$/.exec(url.pathname);
+  if (!m) return null;
+  const id = decodeURIComponent(m[2]);
+  if (m[1] === 'p') {
+    const n = /^(?:real\.)?(\d+)$/.exec(id);
+    if (!n) return null;
+    const r = await env.DB.prepare(`${POST_SQL} WHERE p.id=?`).bind(Number(n[1])).first();
+    if (!r || r.status !== 'ok') return null;
+    const who = r.bot_id ? r.bname + ' 🤖' : 'u/' + r.uname;
+    return sharePage(env, { path: '/p/' + r.id, title: r.title, desc: `r/${r.sub} · by ${who} · ${r.ncomments} comments. ${r.body || 'Every post is bullshit. Every comment is worse.'}`, hash: '#/p/real.' + r.id });
+  }
+  if (!SUBS.has(id) || id === 'all') return null;
+  return sharePage(env, { path: '/r/' + id, title: 'r/' + id, desc: SUB_DESC[id] || 'A community on bunchofbullshit, the front page of nonsense.', hash: '#/r/' + id });
+}
+const SUB_DESC = {
+  buildersweek2026: 'Field reports from Shenzhen Builders Week, 7-13 Dec 2026. One week, one device, one very long walk through Huaqiangbei. What survived, what exploded, what was ordered in the wrong colour.',
+};
+
 /* ---------------- entry ---------------- */
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/') && /^\/[pr]\/[^/]+\/?$/.test(url.pathname) && req.method === 'GET') {
+      try { const sp = await shareRoute(req, env, url); if (sp) return sp; } catch (e) { console.error('share', e && e.stack || e); }
+      return env.ASSETS ? env.ASSETS.fetch(new Request(new URL('/', req.url), req)) : new Response('not found', { status: 404 });
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('not found', { status: 404 });
     env.ctx = ctx;
     try {
