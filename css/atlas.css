@@ -1,0 +1,61 @@
+/* round 15: Terra Huaqiangbei atlas */
+@font-face{font-family:"AtFell";src:url(../fonts/fell.woff2) format("woff2");font-style:normal;font-display:swap}
+@font-face{font-family:"AtFell";src:url(../fonts/fell-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"AtFraktur";src:url(../fonts/unifraktur.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"AtCinzel";src:url(../fonts/cinzel.woff2) format("woff2");font-weight:400 900;font-display:swap}
+body.at-on main{max-width:1560px;grid-template-columns:minmax(0,1fr)}
+body.at-on aside{display:none}
+.at-wrap{position:relative}
+.at-stage{position:relative;width:min(100%,calc(84vh*1.6));aspect-ratio:1.6/1;margin:0 auto;border:1px solid #5b4326;border-radius:3px;box-shadow:0 6px 24px rgba(40,25,5,.45),inset 0 0 0 1px #c9b27c;background:#d8c394;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.at-stage.drag{cursor:grabbing}
+.at-stage svg{display:block;width:100%;height:100%}
+.at-moving .at-f{filter:none!important}
+.at-pl{cursor:pointer}
+.at-pl:focus{outline:none}.at-pl:focus-visible .at-ring,.at-pl:hover .at-ring{opacity:1}
+.at-ring{fill:none;stroke:#a3321f;stroke-width:2;stroke-dasharray:4 3;opacity:0;transition:opacity .15s}
+.at-pl text{paint-order:stroke;stroke:#ead9ac;stroke-width:3.2px;stroke-linejoin:round}
+.at-reg{font-family:"AtCinzel",Georgia,serif;font-weight:700;fill:#4a2f16}
+.at-min{font-family:"AtFell",Georgia,serif;font-style:italic;fill:#3a2a1a}
+.at-fr{font-family:"AtFraktur","AtFell",serif;fill:#3a2412}
+.at-zh{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;fill:#6b2a1a}
+.at-ui{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.at-ui .btn{font-family:"AtFell",Georgia,serif;font-size:15px}
+.at-ui .btn.on{background:#a3321f;color:#f3e6c4;border-color:#a3321f}
+.at-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.at-zoom button{width:34px;height:34px;border-radius:50%;border:1.5px solid #5b4326;background:#ead9ac;color:#3a2412;font:700 18px "AtFell",serif;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.at-zoom button:hover{background:#f3e6c4}
+.at-pop{position:absolute;z-index:4;width:300px;max-width:calc(100% - 20px);background:#ecdcb0 radial-gradient(ellipse at 30% 20%,#f3e7c2,#dcc58f);color:#3a2a1a;border:2px solid #5b4326;border-radius:3px;padding:12px 14px 12px;box-shadow:0 8px 22px rgba(30,18,4,.55),inset 0 0 18px rgba(120,80,20,.25);font-family:"AtFell",Georgia,serif;font-size:15px;line-height:1.35;display:none}
+.at-pop.show{display:block}
+.at-pop h3{margin:0;font:400 24px/1.05 "AtFraktur","AtFell",serif;color:#3a2412}
+.at-pop .zh{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;color:#8a3a1f;font-size:14px}
+.at-pop .lat{font-style:italic;color:#6b4a2a;font-size:13px;margin-bottom:5px}
+.at-pop p{margin:5px 0}
+.at-pop .tip{border-top:1px dashed #8b6a3a;padding-top:5px;margin-top:6px}
+.at-pop .tip b{font-family:"AtCinzel",serif;font-size:11px;letter-spacing:.08em;color:#a3321f}
+.at-pop .lk{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.at-pop .lk a,.at-pop .lk button{font:italic 14px "AtFell",serif;color:#3a2412;background:#e3cf9c;border:1px solid #8b6a3a;border-radius:2px;padding:2px 8px;text-decoration:none;cursor:pointer}
+.at-pop .lk a:hover,.at-pop .lk button:hover{background:#f1e2b4}
+.at-pop .x{position:absolute;right:6px;top:3px;background:none;border:0;font:700 20px serif;color:#6b4a2a;cursor:pointer}
+.at-log{margin-top:10px;background:#ecdcb0;color:#3a2a1a;border:2px solid #5b4326;border-radius:3px;padding:12px 16px;font-family:"AtFell",Georgia,serif;font-size:16px;box-shadow:inset 0 0 20px rgba(120,80,20,.25)}
+.at-log h3{margin:0 0 4px;font:400 26px "AtFraktur","AtFell",serif}
+.at-log ol{margin:4px 0 6px 20px;padding:0}.at-log li{margin:2px 0}
+.at-log .tot{border-top:1px solid #8b6a3a;margin-top:6px;padding-top:6px}
+.at-log .big{font:700 18px "AtCinzel",serif;color:#a3321f}
+.at-colo{font-family:"AtFell",Georgia,serif;font-style:italic;font-size:13px;color:var(--mute);margin:8px 2px}
+.at-fig{animation:atfig 6s ease-in-out infinite}
+@keyframes atfig{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.at-fig{animation:none}.at-anim{animation:none!important}}
+@keyframes atbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.at-anim{animation:atbob 5s ease-in-out infinite}
+@media(max-width:700px){.at-stage{width:100%;aspect-ratio:auto;height:70vh}.at-pop{position:fixed;left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto;max-width:none}.at-ui .btn{font-size:14px;padding:6px 9px}}
+@media print{
+ @page{size:A3 landscape;margin:8mm}
+ body.at-on{background:#fff}
+ body.at-on header,body.at-on footer,body.at-on .ticker,body.at-on .at-ui,body.at-on .at-zoom,body.at-on .at-pop,body.at-on .crumb,body.at-on .r9head,body.at-on .at-log,body.at-on .pcard{display:none!important}
+ body.at-on main{display:block;max-width:none;margin:0;padding:0}
+ body.at-on .at-stage{aspect-ratio:1.6/1;height:auto;max-height:none;box-shadow:none;border:0;width:100%}
+ body.at-on .at-colo{display:block!important;color:#000}body.at-on .at-np{display:none}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.at-hud{position:absolute;left:46px;bottom:44px;z-index:3;background:#ecdcb0;color:#3a2412;border:1.5px solid #5b4326;border-radius:3px;padding:4px 10px;font:italic 15px "AtFell",serif;box-shadow:0 2px 6px rgba(0,0,0,.35)}.at-hud a{color:#a3321f}
+@media print{.at-hud{display:none!important}}
