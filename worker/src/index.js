@@ -138,7 +138,7 @@ const routes = [];
 const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
 
 /* ---------------- arcade leaderboards ---------------- */
-const ARCADE_CAP = { whack: 5000, container: 100, drone: 300, runner: 20000, solder: 10000, ganbei: 3000, egg: 3000, bom: 5000, auntie: 300, northsprint: 12000, rugged: 3000 };
+const ARCADE_CAP = { whack: 5000, container: 100, drone: 300, runner: 20000, solder: 10000, ganbei: 3000, egg: 3000, bom: 5000, auntie: 300, northsprint: 12000, rugged: 3000, turnstile: 2000, hotpot: 2500, canteenline: 1300 };
 const ARCADE_BAD = /^(ASS|SEX|FUK|FCK|FUC|CUM|DIK|TIT|NZI|KKK|SS[0-9]|NIG|FAG|GAY|JEW|RAP|HIV|WTF|XXX|666|PEE|POO)$/i;
 const dayStr = (t = now()) => new Date(t).toISOString().slice(0, 10);
 route('POST', '/api/arcade/score', async (c) => {

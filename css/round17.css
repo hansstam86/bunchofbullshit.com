@@ -1,0 +1,29 @@
+/* round 17: The Hardest Lessons universe */
+.r17grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.r17tile{display:block;text-decoration:none;color:inherit;margin:0;transition:transform .12s}.r17tile:hover{transform:translateY(-2px);border-color:#0b6e4f}
+.r17e{font-size:34px;line-height:1.1;margin-bottom:4px}
+.r17real{font-weight:800;color:#0b6e4f;text-decoration:underline}
+.r17q{width:100%;box-sizing:border-box;background:var(--soft);color:var(--ink);border:1px solid var(--bd);border-radius:6px;padding:9px;font:inherit}
+.r17gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:10px}
+.gl17c{margin:0}.gl17t{font:800 18px Georgia,serif;margin-bottom:6px}
+.gl17r,.gl17f{font-size:14px;line-height:1.45;margin:3px 0}.gl17r span,.gl17f span{display:inline-block;font-size:11px;font-weight:800;border-radius:10px;padding:1px 8px;margin-right:4px;color:#fff}
+.gl17r span{background:#2a9d8f}.gl17f span{background:#c1121f}
+.r17shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:10px}
+.r17item{margin:0;text-align:center}.r17item .btn{width:100%;margin-top:8px;opacity:.6;cursor:not-allowed}
+.r17price{font:800 20px Georgia,serif;text-decoration:line-through;color:var(--mut);margin:2px 0 4px}
+.r17books{border:2px dashed #0b6e4f}
+.prdsheet{font-family:Georgia,serif}.prdhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--bd);padding-bottom:6px;margin-bottom:8px;font-size:17px}
+.prdrow{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;padding:7px 0;border-bottom:1px dotted var(--bd)}
+.prdsec{font:800 12px/1.6 sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.prdbad{font-size:17px}
+.prdred{grid-column:2;color:#c1121f;font:italic 15px Georgia,serif;border-left:3px solid #c1121f;padding-left:8px;margin:2px 0}
+@media(max-width:640px){.prdrow{grid-template-columns:1fr}.prdred{grid-column:1}}
+.r17ts{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.r17tscard{width:min(100%,420px);min-height:130px;border:3px solid #0b6e4f;border-radius:14px;background:#10241b;color:#e6fff1;text-align:center;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r17tscard.in{animation:r17in .18s ease-out}@keyframes r17in{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}
+.r17tsE{font-size:44px}.r17tsT{font-size:17px;font-weight:700;margin-top:4px}
+.r17tsbtns{display:flex;gap:12px;width:min(100%,420px)}.r17tsbtns .arc-btn{flex:1;font-size:17px;padding:14px}
+.r17cl{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.r17clrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:min(100%,640px)}
+.r17st{background:#241a05;border:2px solid #7a5a00;border-radius:10px;color:#ffe9b0;padding:8px;cursor:pointer;font:inherit;text-align:left}.r17st:hover{border-color:#ffd400}
+.r17stn{font-weight:800;margin-bottom:4px}.r17stq{font-size:13px;line-height:1.15;min-height:36px;word-break:break-all;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.r17tscard.in{animation:none}.r17tile{transition:none}}
