@@ -30,5 +30,5 @@ if [ "${1:-}" = "--domain" ] && ! grep -q '^routes' wrangler.toml; then
   printf '\nroutes = [{ pattern = "bunchofbullshit.com", custom_domain = true }, { pattern = "www.bunchofbullshit.com", custom_domain = true }]\n' >> wrangler.toml
 fi
 npx wrangler deploy
-echo "Deployed. First admin invite (for Hans):"
-BASE="${BOB_BASE_URL:-$(getv BOB_BASE_URL)}"; [ -n "$BASE" ] && python3 ~/agent-assistant/scripts/bob-admin.py invite --role admin --note hans || echo "Set BOB_BASE_URL in $ENVF (the workers.dev URL or https://bunchofbullshit.com), then: python3 ~/agent-assistant/scripts/bob-admin.py invite --role admin --note hans"
+
+echo "Deployed. (No invite created; use ~/agent-assistant/scripts/bob-admin.py invite … when needed.)"
