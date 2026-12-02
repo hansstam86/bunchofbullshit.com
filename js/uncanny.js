@@ -495,6 +495,27 @@ const UNC=(function(){
   setTimeout(()=>{if(!U.on("lost")||document.querySelector(".unc-helper"))return;const h=dismissable(mk(`🤖 <b>Helper</b><div class="hmsg">Just in case you got lost.</div>`,"unc-helper unc-x"));document.body.appendChild(h);setTimeout(()=>h.remove(),FORCE?30000:9000)},700)}
  /* =================== end batch B =================== */
 
+
+ /* =================== BATCH C (round 19): #13 resize, #38 idle placeholder, #25 karma hover =================== */
+ Object.assign(U.flags,{resizeToast:1,idlePh:1,karmaHover:1});
+ (function(){
+  let rt=0,w0=innerWidth,shown=0;
+  addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
+   const w=innerWidth,d=w-w0;w0=w;
+   if(shown>=2||Math.abs(d)<80||!U.P("resizeToast",.5))return;shown++;
+   toast(d<0?"Smaller. Cosy.":"Bigger. Lonely.")},700)});
+  document.addEventListener("focusin",e=>{
+   const t=e.target;if(!t||t.id!=="cin"||t._ph)return;t._ph=1;const orig=t.placeholder;
+   setTimeout(()=>{if(U.on("idlePh")&&document.activeElement===t&&!t.value&&(FORCE||Math.random()<.4))t.placeholder="What are your thoughts? (We know.)"},FORCE?2500:10000);
+   t.addEventListener("input",()=>{t.placeholder=orig},{once:true})});
+  document.addEventListener("mouseover",e=>{
+   const k=e.target&&e.target.closest&&e.target.closest("#karma");if(!k||k._kh)return;k._kh=1;
+   const tm=setTimeout(()=>{if(!U.on("karmaHover"))return;const o=k.textContent;k.textContent=o.replace(/([\d,]+)/,m=>{const n=parseInt(m.replace(/,/g,""),10);return isNaN(n)?m:(n-1).toLocaleString()});
+    k.addEventListener("mouseleave",()=>{k.textContent=o},{once:true})},FORCE?1500:3000);
+   k.addEventListener("mouseleave",()=>{clearTimeout(tm);k._kh=0},{once:true})});
+ })();
+ /* =================== end batch C =================== */
+
  /* ---- per-page hook ---- */
  let lastRoute="";
  function onPage(){
