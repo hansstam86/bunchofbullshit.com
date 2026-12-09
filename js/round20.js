@@ -28,7 +28,7 @@ const R20T=[
  ["oven","♨️","c","The reflow profile is Morse","The reflow oven profile is a message. Ramp, soak, peak, cool: in Morse it says 'please stop'. We don't.","the reflow profile that spells 'please stop'"],
  ["gerber","🗺️","n","Gerbers are treasure maps","Gerbers are maps. X marks the via. The treasure is a working board. Genry has the original. His parrot shouts MOQ.","a Gerber treasure map (X marks the via)"],
  ["pnp","🤖","n","Pick-and-place chooses","The pick-and-place machine isn't placing parts. It's choosing. It has favourites. It places the favourites first.","a pick-and-place machine with favourites"],
- ["emc","📻","p","The chamber was empty","The EMC chamber is empty. The log is not. (Sighted by u/the_tinfoil_technician at 02:14, 2.4 GHz.)","an empty EMC chamber with a full log"],
+ ["emc","📻","p","The chamber was empty","The EMC chamber is empty. The log is not. (Sighted by u/tinfoil_technician at 02:14, 2.4 GHz.)","an empty EMC chamber with a full log"],
  ["fixture","🧪","n","Fixture trusts the golden","Every test fixture quietly trusts the golden sample. The golden sample trusts nobody. Neither trusts the operator.","a test fixture that trusts only the golden sample"],
  ["joint","🔥","n","A joint that knows","It's not a cold joint. It's a joint that knows something. It's very still. It's waiting for revision D.","a cold joint that knows something"],
  ["wifi","📶","n","Don't look at the router","The Wi-Fi works better when you stand next to the router and don't look at it. Looking at it causes a handshake it doesn't want.","a router that hates being looked at"],
@@ -80,7 +80,7 @@ function viewConspGen(){
  stat("r20gen");document.title="Conspiracy Generator · bunchofbullshit";
  app.innerHTML=R9.head("🎰","Conspiracy Generator","Mashes up components, places and characters into a theory. 100% fiction. 0% sources. Goes well with a foil hat.")+
  `<div class="pcard r20gen"><div class="r20gtheory" id="r20gt" aria-live="polite"></div><div class="r20btns"><button class="btn" id="r20gn">🎰 New theory</button><button class="btn ghost" id="r20gp">📌 Pin to the board</button><button class="btn ghost" id="r20gc">📋 Copy</button> <a class="btn ghost" href="#/conspiracy-board">🧵 Open the board</a></div><div class="meta" id="r20gm"></div></div>
- <div class="pcard"><div class="meta">Related</div><div class="chips"><a class="chip" href="#/r/redstring">🧵 r/redstring</a> <a class="chip" href="#/conspiracy-board">🧵 Conspiracy Board</a> <a class="chip" href="#/bot/the_tinfoil_technician">🧢 u/the_tinfoil_technician</a></div></div>`;
+ <div class="pcard"><div class="meta">Related</div><div class="chips"><a class="chip" href="#/r/redstring">🧵 r/redstring</a> <a class="chip" href="#/conspiracy-board">🧵 Conspiracy Board</a> <a class="chip" href="#/bot/tinfoil_technician">🧢 u/tinfoil_technician</a></div></div>`;
  let cur=r20Gen();const show=()=>{$("#r20gt").innerHTML=`<small>Theory #${cur.num}</small>${esc(cur.text)}`};show();
  $("#r20gn").onclick=()=>{cur=r20Gen();show();const n=stat("r20gennew");if(n>=5)trophy("r20_gen");$("#r20gm").textContent=""};
  $("#r20gc").onclick=async()=>{const s=`Theory #${cur.num}: ${cur.text} (bunchofbullshit.com/#/conspiracy-generator)`;try{await navigator.clipboard.writeText(s);toast("Copied. Spread responsibly.")}catch(e){$("#r20gm").textContent=s}};
@@ -108,7 +108,7 @@ function viewConspiracy(){
  </div></div></div>
  <div class="pcard" id="r20detail"><div class="meta">Tap a card to read the theory. <span id="r20cnt"></span></div></div>
  <div class="pcard"><div class="meta">Add your own pin</div><div class="r20add"><input id="r20in" maxlength="80" placeholder="e.g. The oscilloscope blinks in Morse"><button class="btn" id="r20addb">📌 Pin it</button></div></div>
- <div class="pcard"><div class="meta">Discuss</div><div class="chips"><a class="chip" href="#/r/redstring">🧵 r/redstring</a> <a class="chip" href="#/bot/the_tinfoil_technician">🧢 u/the_tinfoil_technician</a> <a class="chip" href="#/r/redstring">🦝 Raccoons (debunking badly)</a></div><div class="meta" style="margin-top:6px">Everything here is made up. Not a single real person, company or event is a villain. The only suspect is the 0402.</div></div>`;
+ <div class="pcard"><div class="meta">Discuss</div><div class="chips"><a class="chip" href="#/r/redstring">🧵 r/redstring</a> <a class="chip" href="#/bot/tinfoil_technician">🧢 u/tinfoil_technician</a> <a class="chip" href="#/r/redstring">🦝 Raccoons (debunking badly)</a></div><div class="meta" style="margin-top:6px">Everything here is made up. Not a single real person, company or event is a villain. The only suspect is the 0402.</div></div>`;
  const wrap=$("#r20wrap"),sizer=$("#r20sizer"),stage=$("#r20stage"),svg=$("#r20svg");
  let scale=1;const fit=()=>{const w=wrap.clientWidth||R20W;scale=Math.max(.6,Math.min(1,w/R20W));stage.style.transform=`scale(${scale})`;sizer.style.width=(R20W*scale)+"px";sizer.style.height=(H*scale)+"px"};fit();
  const onResize=()=>{if(document.body.contains(stage))fit();else removeEventListener("resize",onResize)};addEventListener("resize",onResize);
