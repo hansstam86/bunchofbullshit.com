@@ -1,0 +1,21 @@
+.r19ban.e{background:#b45309}
+.thermo{border:2px solid #b45309;background:#fffbeb;color:#451a03;border-radius:12px;padding:10px 12px}
+.thermo h3{margin:0 0 6px;font-size:15px}
+.thermo .tube{height:18px;border-radius:999px;background:#fde68a;border:1px solid #b45309;overflow:hidden}
+.thermo .fill{height:100%;background:linear-gradient(90deg,#f59e0b,#dc2626);min-width:6px;border-radius:999px}
+.thermo .nums{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;font-weight:600}
+.thermo .joke{font-size:12.5px;margin-top:4px;font-style:italic}
+.thermo .days{font-size:12.5px}
+.thermo a.btn{display:inline-block;margin-top:6px}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}.spgrid>*{min-width:0}.spcard,.thermo{overflow-wrap:anywhere}
+.spcard{border:2px solid #b45309;border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column}
+.spcard h3{margin:0}.spprice{font-size:26px;font-weight:800;margin:4px 0}.spprice small{font-size:13px;font-weight:400}
+.spcard ul{padding-left:18px;margin:6px 0;flex:1}.spcard li{margin-bottom:4px}
+.spcard .btn{display:inline-block;text-align:center;margin-top:8px}
+.spstats{display:flex;flex-wrap:wrap;gap:10px}.spstats div{flex:1 1 90px;text-align:center;border:1px dashed #888;border-radius:10px;padding:6px}
+.spstats b{display:block;font-size:22px}
+.spfaq details{margin:6px 0}.spfaq summary{cursor:pointer;font-weight:600}
+.spwall{display:flex;flex-wrap:wrap;gap:8px}.spbadge{border:2px solid #b45309;border-radius:999px;padding:4px 12px;background:#fffbeb;color:#451a03;text-decoration:none}
+@media (max-width:800px){.spgrid{grid-template-columns:1fr}}
+@media (prefers-color-scheme:dark){.spcard{background:#1f1f1f}}
+.spcard .btn{white-space:normal}

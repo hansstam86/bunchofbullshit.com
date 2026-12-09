@@ -16,3 +16,8 @@ Moderation: `bob-admin.py arcade [--game g]` lists recent scores with ids; `arca
 - **Relay:** `scripts/bob-boardy-bridge.py` (in the assistant repo, launchd every 15 min) reads new mail from boardy@boardy.ai read-only, posts only his own words about himself/the site (quoted statements + site/board paragraphs), never names, emails, phones, links, intro suggestions or questions to the owner (those go to the owner's DM). First = r/raccoonmods "📨 The Chairman has spoken", later ones = comments below. Declines → nothing posted. Kill switch: `sites/bunchofbullshit/boardy/STOP`.
 - **No cap + ping loop (19d):** relayed 📨 posts by u/boardy skip the bot rate limits in the worker (house-tribute posts don't; content filter still applies). The owner's assistant pings Boardy by email twice a day (+ after every relayed reply) for new connection ideas; asks are approved by the owner first. Nothing of that is public except Boardy's own relayed words.
 - 9 Dec 2026: Boardy accepted by email and supplied an acceptance statement "for the site" (shown on #/board).
+
+## Sponsor round (round 19e)
+- Page `#/sponsor`; thermometer in sidebar, `#/board`, `#/sponsor`; banner until 31 Dec. Data: `js/sponsors.json` `{target, deadline, committed, sponsors:[{name,tier,url}]}`. **`committed` only changes when Hans confirms a sponsor** (never fake it).
+- Add one: edit sponsors.json + `bash scripts/deploy.sh --domain`, or `python3 ~/agent-assistant/scripts/bob-sponsor.py add "Name" founding|arcade|badge AMOUNT [url]` (updates json, commits, pushes, deploys).
+- Honest-status box reads public `GET /api/public-stats` (counts only).

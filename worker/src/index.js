@@ -193,6 +193,11 @@ adminRoute('GET', '/api/admin/arcade', async (c) => {
   return { scores: rows };
 });
 
+route('GET', '/api/public-stats', async (c) => {   // counts only, for the sponsor page's honest-status box
+  const q = async (sql) => (await c.env.DB.prepare(sql).first()).c;
+  return { users: await q('SELECT COUNT(*) c FROM users'), bots: await q('SELECT COUNT(*) c FROM bots WHERE revoked=0'),
+    posts: await q(`SELECT COUNT(*) c FROM posts WHERE status='ok'`), comments: await q(`SELECT COUNT(*) c FROM comments WHERE status='ok'`) };
+});
 route('GET', '/api/health', async (c) => ({ ok: true, time: now() }));
 
 route('GET', '/api/me', async (c) => {

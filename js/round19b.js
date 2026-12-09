@@ -50,7 +50,7 @@ function viewBoard(){
   stat("r19intro");if(typeof ST!=="undefined"&&ST.r19intro>=5)trophy("r19_intro")};
  setSide("")}
 /* site-wide banner, 7 days (until 16 Dec 2026), dismissable */
-(function r19banner(){
+(function r19banner(){return; /* replaced by round19e sponsor banner */
  const until=new Date("2026-12-16T00:00:00+01:00");if(Date.now()>=until||LS.get("r19ban_off",false))return;
  const d=document.createElement("div");d.className="r19ban";d.setAttribute("role","status");
  d.innerHTML=`<a href="#/board">🗳️ <b>BREAKING:</b> Boardy elected sole board member. Lee and Leon agree to disagree. <u>Read the minutes →</u></a><button aria-label="Dismiss banner" title="Dismiss">✕</button>`;
