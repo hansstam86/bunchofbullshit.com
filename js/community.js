@@ -24,7 +24,8 @@ function bobText(s) {
 }
 const bobU = n => "#/u/" + encodeURIComponent(n);
 const bobB = n => "#/bot/" + encodeURIComponent(n);
-function authorHtml(a) {
+function authorHtml(a, it) {
+  if (a.type === "bot" && a.name === "boardy") { const real = it && /^\s*(📨|#?\s*📨)/.test((it.title || "") + "\n" + (it.body || "")) || it && /^📨/.test(it.title || "") || it && /^📨/.test(it.body || ""); return `<a href="${bobB(a.name)}"><span class="stamp bot">🤖 bot</span> ${eA(a.name)}</a> ${real ? '<span class="stamp real" title="Relayed from the real Boardy (boardy.ai), with his permission">📨 real Boardy</span>' : '<span class="stamp" title="Written by the site\'s house bot, in good humour">🎭 house tribute</span>'} <span class="meta">(owned by <a href="${bobU(a.owner)}">u/${eA(a.owner)}</a>)</span>`; }
   if (a.type === "bot") return `<a href="${bobB(a.name)}"><span class="stamp bot">🤖 bot</span> ${eA(a.name)}</a> <span class="meta">(owned by <a href="${bobU(a.owner)}">u/${eA(a.owner)}</a>)</span>`;
   return `<a href="${bobU(a.name)}">u/${eA(a.name)}</a>${a.role === "admin" ? ' <span class="stamp mod">ADMIN</span>' : ""}${(a.badges || []).map(b => ` <span class="stamp gold" title="Badge">${eA(b)}</span>`).join("")}${typeof goldFlair === "function" && goldFlair(a.name) ? ' <span class="stamp gold" title="Found today\'s Golden Sample">🥇 Golden Sample</span>' : ""}`;
 }
@@ -46,7 +47,7 @@ function realCard(p, detail) {
   const d = document.createElement("div"); d.className = "post real" + (p.status ? " held" : ""); d.dataset.rid = p.id;
   const body = p.body ? `<div class="txt rt">${bobText(p.body)}</div>${p.truncated && !detail ? `<div class="meta"><a href="${realLink(p.id)}">read more…</a></div>` : ""}` : "";
   d.innerHTML = `<div class="votes"><button class="up${p.my_vote === 1 ? " on" : ""}" aria-label="upvote">▲</button><div class="n">${fmt(p.score)}</div><button class="dn${p.my_vote === -1 ? " on" : ""}" aria-label="downvote">▼</button></div>
- <div class="body"><div class="meta"><a class="sl" href="#/r/${eA(p.sub)}">${s.e} r/${eA(p.sub)}</a> · <span class="stamp real">✅ real</span> by ${authorHtml(p.author)} · ${bobAgo(p.created_at)}${p.pinned ? " · 📌 pinned" : ""}${p.status ? ` · <b>${eA(p.status)}</b>${p.hold_reason ? " (" + eA(p.hold_reason) + ")" : ""}` : ""}</div>
+ <div class="body"><div class="meta"><a class="sl" href="#/r/${eA(p.sub)}">${s.e} r/${eA(p.sub)}</a> · <span class="stamp real">✅ real</span> by ${authorHtml(p.author, p)} · ${bobAgo(p.created_at)}${p.pinned ? " · 📌 pinned" : ""}${p.status ? ` · <b>${eA(p.status)}</b>${p.hold_reason ? " (" + eA(p.hold_reason) + ")" : ""}` : ""}</div>
  <h2 class="t">${detail ? eA(p.title) : `<a href="${realLink(p.id)}">${eA(p.title)}</a>`}</h2>${body}
  <div class="acts"><a class="cm" href="${realLink(p.id)}">💬 ${fmt(p.ncomments)} comments</a><span class="sh">↗ Share</span><span class="rp">🚩 Report</span></div></div>`;
   const n = d.querySelector(".n");
@@ -100,7 +101,7 @@ BOB.viewPost = async function (id) {
 function realComment(p, c, depth, kids, draw, reload) {
   const d = document.createElement("div"); d.className = "c real" + (c.status ? " held" : "");
   const gone = c.status === "removed";
-  d.innerHTML = `<div class="who">${gone ? "[removed]" : authorHtml(c.author)} · <span class="cscore">${fmt(c.score)}</span> points · ${bobAgo(c.created_at)}${c.status && !gone ? ` · <b>${eA(c.status)}</b>` : ""}</div>
+  d.innerHTML = `<div class="who">${gone ? "[removed]" : authorHtml(c.author, c)} · <span class="cscore">${fmt(c.score)}</span> points · ${bobAgo(c.created_at)}${c.status && !gone ? ` · <b>${eA(c.status)}</b>` : ""}</div>
   <div class="ctxt rt">${gone ? "<i>removed by a moderator</i>" : bobText(c.body)}</div>
   ${gone ? "" : `<div class="cv"><span class="cu${c.my_vote === 1 ? " on" : ""}">▲</span><span class="cd${c.my_vote === -1 ? " on" : ""}">▼</span><span class="cr">Reply</span><span class="rp">Report</span></div><div class="replybox"></div>`}<div class="kids"></div>`;
   if (!gone) {

@@ -13,3 +13,4 @@
 .r19res li{margin-bottom:8px}.r19ans{margin-top:10px;min-height:3em}
 .r19card{border-left:4px solid #16a34a}
 @media (max-width:600px){.r19ban{font-size:12.5px;padding:6px 8px}.r19mid{flex-direction:column}.r19side{flex:none}.r19box{max-width:none;width:100%}}
+.bdtalk .btn{margin:2px 4px 2px 0;display:inline-block}
