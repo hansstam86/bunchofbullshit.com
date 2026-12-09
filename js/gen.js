@@ -65,6 +65,7 @@ function genPost(id){
  if(by)user=decodeURIComponent(by[1]);else if(rc)user=r.pick(["raccoon_mod_1","raccoon_mod_2","raccoon_mod_3"]);else if(sd.modOnly)user=r.pick(sd.chars);else user=pickUser(r,sd);
  if(bs){kind="text"}
  if(bs){const pool=(typeof TM_BS!=="undefined"?TM_BS:[]).concat(typeof BS5!=="undefined"?BS5:[]);if(pool.length&&r.chance(.4))title=r.pick(pool).replace(/^Bullshit of the Day: /,"")}
+ if(bs&&typeof BS_DATED!=="undefined"){const dm=key.match(/bsotd~(\d{4}-\d\d-\d\d)/);if(dm&&BS_DATED[dm[1]])title=BS_DATED[dm[1]]}
  let score=Math.floor(Math.pow(r(),3)*48000)-(r.chance(.06)?r.int(1,60):0);
  if(bs||rc)score=r.int(20000,99000);
  const ratio=.3+r()*.7;
