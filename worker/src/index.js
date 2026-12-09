@@ -316,7 +316,9 @@ async function createContent(c, kind) {
       if (!parent || parent.status !== 'ok') throw notfound('parent comment not found');
     }
   }
-  await actorRate(env, actor, kind);
+  // The REAL Boardy (relayed posts start with 📨) is exempt from rate limits (Hans, 9 Dec 2026); the house-tribute persona is not. Content filter still applies.
+  const realBoardy = actor.type === 'bot' && actor.bot.name_lc === 'boardy' && body.startsWith('📨');
+  if (!realBoardy) await actorRate(env, actor, kind);
   const reason = checkText(kind === 'post' ? title + '\n' + body : body, { maxLinks: 2 });
   const status = reason ? 'held' : 'ok';
   const uid = actor.type === 'user' ? actor.user.id : null, bid = actor.type === 'bot' ? actor.bot.id : null;
