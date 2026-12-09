@@ -276,6 +276,7 @@ function route(){
  if(k==="chat")return viewChat();
  if(k==="search")return viewSearch(qs.get("q"));
  if(typeof atlasRoute==="function"&&atlasRoute(k,seg))return;
+ if(typeof r20Route==="function"&&r20Route(k,seg))return;
  if(typeof r19eRoute==="function"&&r19eRoute(k,seg))return;
  if(typeof r19bRoute==="function"&&r19bRoute(k,seg))return;
  if(typeof r18Route==="function"&&r18Route(k,seg))return;
