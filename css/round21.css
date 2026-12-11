@@ -1,0 +1,9 @@
+.r21seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.r21seat{border:2px dashed #888;border-radius:12px;padding:12px;text-align:center;background:#fafafa;color:#222}
+.r21seat .r21e{font-size:34px;line-height:1}.r21seat .r21plate{display:inline-block;margin:6px 0;padding:2px 10px;background:#b45309;color:#fff;border-radius:3px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.r21seat .meta{margin-top:4px}
+.r21poster{border:4px solid #facc15;background:#fef9c3;color:#422006;border-radius:6px;padding:16px;text-align:center;transform:rotate(-1deg)}
+.r21poster h2{margin:0;font-size:28px}.r21poster .r21slogan{font-size:20px;font-weight:700;margin:6px 0}
+.r21squat{border:3px solid #0e7490;background:#ecfeff;color:#164e63;border-radius:8px;padding:12px;text-align:center}
+.r21pitch blockquote{margin:8px 0;padding-left:12px;border-left:4px solid #16a34a}
+@media (prefers-reduced-motion:reduce){.r21poster{transform:none}}
