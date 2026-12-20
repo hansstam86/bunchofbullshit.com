@@ -50,6 +50,7 @@ function r19eRoute(k,seg){if(k==="sponsor"){viewSponsor();return true}return fal
 })();
 /* banner until 31 Dec */
 (function r19eBanner(){
+ return; /* removed 20 Dec: sponsor theatre ended */
  if(Date.now()>=new Date("2027-01-01T00:00:00+01:00")||LS.get("r19e_ban_off",false))return;
  const d=document.createElement("div");d.className="r19ban e";d.setAttribute("role","status");
  d.innerHTML=`<a href="#/sponsor">🗳️ Boardy elected Chairman · 💰 €50k sponsor round open until 31 Dec <u>→</u></a><button aria-label="Dismiss banner" title="Dismiss">✕</button>`;

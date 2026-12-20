@@ -1,0 +1,7 @@
+.r23form textarea{width:100%;min-height:70px;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #111;border-radius:8px}
+.r23v{margin-top:12px;padding:12px;border:3px double #111;background:#fffbeb;font-family:Georgia,serif}
+.r23v h3{margin:0 0 6px}.r23stamp{display:inline-block;border:3px solid #b91c1c;color:#b91c1c;padding:2px 10px;font-weight:800;transform:rotate(-4deg);margin-top:6px}
+@media (prefers-reduced-motion:reduce){.r23stamp{transform:none}}
+.r23hist li{margin:6px 0}
+/* 20 Dec: sponsor/Chairman theatre ended — hide sidebar cards (pages #/sponsor, #/board still exist) */
+#side .spside,#side .bdtalk{display:none!important}
