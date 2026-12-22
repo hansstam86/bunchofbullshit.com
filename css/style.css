@@ -220,3 +220,4 @@ body.egg-gold #logo::after{content:" 🥚";filter:sepia(1) saturate(7) hue-rotat
 @keyframes eggin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes eglogo{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 @media(prefers-reduced-motion:reduce){.egg-w,.eg-egg,.eggov.cracked .eg-egg,.eggov.cracked .eg-card,#logo span.flip{animation:none}}
+@media(max-width:600px){header{flex-wrap:wrap;gap:6px;padding:6px 10px}header .search{order:9;flex:1 1 100%;min-width:0}header .ibtn{padding-left:4px;padding-right:4px}header .bullchip{font-size:12px}}
