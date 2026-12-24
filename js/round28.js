@@ -1,0 +1,19 @@
+/* bunchofbullshit — round 28 (24 Dec 2026): #/pilgrimage packing list (Moon's first production run, lore), Mini Tapes bonus Ep. 3.5.
+   Fiction only, localStorage only, no effects, nothing sent anywhere. */
+R9_LINKS.push(["#/pilgrimage","🎒","Pilgrimage Packing List (the Moon run)"]);
+if(typeof R27_EPS!=="undefined"){R27_EPS.splice(3,0,{n:3.5,id:null,t:"Bonus: The Boxing Day Tapes",d:"Found in the Mini's cache. Unlabelled. It's giving leftovers.",txt:["[Year 3026. Studio: still the cave. Someone added a fern.]","HOST: This is a bonus. The Mini logged one more thing on 26 December 2026.","PROFESSOR: Yes. Nobody ordered anything. Nothing shipped. For ONE day the whole supply chain had no lead time because it had no leads. Pure peace. Aura: negative, in a good way.","HOST: What did the Mini do?","PROFESSOR: It generated a single line. 'Pilgrims, pack light.' Then it went back to being warm.","HOST: Cooked. Absolutely cooked.","PROFESSOR: See the pilgrimage packing list in the bob archive. Do NOT pack the banana in checked luggage. The banana does not check. The banana is checked BY the Moon."]})}
+const R28_ITEMS=[["passport (valid, with pages, no cap)","the Moon checks pages"],["one (1) banana, 10/10, potassium-maxxed","declare it. it will declare you back"],["a tolerance stack you believe in","larp-grade is fine, the Moon can tell"],["carry-on only. one bag. mog the baggage claim","hand luggage. the Moon prefers rizz-light travellers"],["a USB-C cable that is actually USB-C","it's giving 'charge only'"],["an inspection mindset, not an inspection report","touch grass first, then the parts"],["a very small notebook for 0402 dimension C","it is 0.2 mm off. we didn't say which"],["good shoes. Huaqiangbei is floor 0 AND floor 1","walk-maxxing"],["WeChat, verified, with money in it","side quest: find a human to help once"],["a sample you are proud of","delulu is a valid starting spec"],["the lore: Mini Tapes Ep. 1-3","do not skip Ep. 3. the raccoon sees all"],["snacks, zero crumbs near the golden sample","the sample is watching"]];
+function r28Route(k){if(k==="pilgrimage"){viewPilgrimage();return true}return false}
+function viewPilgrimage(){
+ document.title="Pilgrimage Packing List · bunchofbullshit";
+ const done=LS.get("r28_done",[]);
+ const rows=R28_ITEMS.map((it,i)=>`<label class="r24n" style="display:block;cursor:pointer"><input type="checkbox" class="r28c" data-i="${i}" ${done.includes(i)?"checked":""}> <b>${esc(it[0])}</b><br><span class="meta">${esc(it[1])}</span></label>`).join("");
+ app.innerHTML=`<div class="pcard"><h1 style="margin:0">🎒 Pilgrimage Packing List</h1><div class="meta">The Mini Tapes say the pilgrims leave 4 Jan for the Moon's first production run. Check things off. Your list stays on this device. Nothing is sent anywhere.</div>
+ <div class="r24n" style="margin-top:8px"><span class="r24tag" style="background:#166534">READY</span><b id="r28n">${done.length}</b> of ${R28_ITEMS.length} packed. <span id="r28m" class="meta"></span></div>
+ ${rows}
+ <div class="meta" style="margin-top:8px">Lore: <a href="#/minitapes">🎙️ The Mini Tapes</a> · <a href="#/conspiracy-board">🧵 the board</a> · real pilgrims: <a href="https://supplychat.ai/shenzhen/2027/" rel="noopener">the Moon's first production run</a>.</div></div>`;
+ const msg=n=>n===0?"Nothing packed. Bold. Aura farming.":n<R28_ITEMS.length?"Cooked, but trending.":"Fully packed. The Moon has been notified. No cap.";
+ const upd=()=>{const d=[...document.querySelectorAll(".r28c:checked")].map(x=>+x.dataset.i);LS.set("r28_done",d);$("#r28n").textContent=d.length;$("#r28m").textContent=msg(d.length)};
+ document.querySelectorAll(".r28c").forEach(c=>c.onchange=upd);upd();
+}
+if(typeof TICKER!=="undefined")TICKER.push("🎒 Pilgrimage packing list live: banana does not check, banana IS checked","Mini Tapes bonus Ep. 3.5 found in the cache: 'Pilgrims, pack light.'","Packed {n:2-12} of 12. The Moon is watching your luggage");
