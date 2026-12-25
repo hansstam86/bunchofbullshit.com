@@ -284,6 +284,7 @@ function route(){
  if(typeof r26Route==="function"&&r26Route(k,seg))return;
  if(typeof r27Route==="function"&&r27Route(k,seg))return;
  if(typeof r28Route==="function"&&r28Route(k,seg))return;
+ if(typeof r29Route==="function"&&r29Route(k,seg))return;
  if(typeof r19eRoute==="function"&&r19eRoute(k,seg))return;
  if(typeof r19bRoute==="function"&&r19bRoute(k,seg))return;
  if(typeof r18Route==="function"&&r18Route(k,seg))return;
